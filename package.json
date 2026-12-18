@@ -1,16 +1,27 @@
 {
   "name": "offminer",
+  "version": "1.0.0",
+  "description": "OffMiner: a 60-second mining game over 30 US stocks on Robinhood Chain. Contracts, website, keeper and tooling.",
+  "license": "MIT",
+  "homepage": "https://offminer.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Offminer/offminer.git"
+  },
   "private": true,
   "type": "module",
   "scripts": {
     "build:vendor": "esbuild tools/viem-entry.js --bundle --format=esm --minify --target=es2020 --outfile=web/assets/vendor/viem.js",
     "build:abi": "node tools/export-abi.js",
-    "build": "npm run build:abi && npm run build:vendor",
+    "build": "npm run build:abi && npm run build:vendor && npm run build:three",
     "serve": "node tools/serve.js",
-    "keeper": "node keeper/keeper.js"
+    "keeper": "node keeper/keeper.js",
+    "build:three": "esbuild tools/three-entry.js --bundle --format=esm --minify --target=es2020 --outfile=web/assets/vendor/three.js",
+    "team-rounds": "node tools/team-rounds.js"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "three": "^0.187.0",
     "viem": "^2.58.14"
   }
 }

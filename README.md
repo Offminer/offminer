@@ -1,177 +1,284 @@
 # OffMiner
 
-Game mining di Robinhood Chain (chain id 4663). Papan berisi 30 saham AS. Pemain men-deploy ETH ke saham pilihan;
-tiap ronde (default 60 detik) satu saham "strike": penambangnya membagi ETH seluruh ronde (dipotong fee 10%) dan
-menambang OFFM, token dengan suplai maksimum 21 juta yang emisinya halving tiap 210.000 ronde.
+**Mine US stocks on-chain.** OffMiner is a 60-second mining game on [Robinhood Chain](https://docs.robinhood.com/chain/)
+mainnet. Thirty US stocks sit on one board. Players deploy ETH on the stocks they believe in; every round the chain
+strikes one of them, its miners split the round's ETH and mine fresh OFFM on a Bitcoin-style halving schedule.
 
-```
-contracts/   Solidity (Foundry): OffMiner.sol, OffMinerToken.sol, tes, script deploy
-web/         situs statis: index (landing), mine (papan), vault (staking), docs
-keeper/      bot Node yang memanggil crank() saat ronde perlu ditutup atau diselesaikan
-tools/       build ABI + viem, server lokal, deploy lokal, pencatat alamat kontrak
-```
+[![test](https://github.com/Offminer/offminer/actions/workflows/test.yml/badge.svg)](https://github.com/Offminer/offminer/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
 
-## Cara kerjanya (singkat)
+[offminer.com](https://offminer.com) · [X @offminerdotcom](https://x.com/offminerdotcom) ·
+[OffMiner on Blockscout](https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB?tab=contract)
 
-| Bagian | Isi |
+This repository is the whole project: the smart contracts and their tests, the website at offminer.com, the keeper
+bot that runs the rounds, and the deploy and test tooling. Everything the site shows is read from the chain in the
+visitor's browser; there is no backend and no database.
+
+---
+
+## Contents
+
+- [Deployments](#deployments)
+- [How a round works](#how-a-round-works)
+- [OFFM emission](#offm-emission)
+- [Lucky Strike, Mother Lode, Stock Veins](#lucky-strike-mother-lode-stock-veins)
+- [The Vault](#the-vault)
+- [How the strike is decided](#how-the-strike-is-decided)
+- [What the owner can and cannot do](#what-the-owner-can-and-cannot-do)
+- [Verify it yourself](#verify-it-yourself)
+- [Team test rounds](#team-test-rounds)
+- [The website](#the-website)
+- [Repository layout](#repository-layout)
+- [Build and test](#build-and-test)
+- [Run a keeper](#run-a-keeper)
+- [Deploy your own](#deploy-your-own)
+- [Security](#security)
+- [Disclaimer](#disclaimer)
+
+---
+
+## Deployments
+
+Robinhood Chain mainnet, chain id `4663`.
+
+| Contract | Address | Source |
+| --- | --- | --- |
+| OffMiner | [`0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB`](https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB) | verified, exact match ([Blockscout](https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB?tab=contract), [Sourcify](https://repo.sourcify.dev/4663/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB)) |
+| OFFM token | [`0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA`](https://robinhoodchain.blockscout.com/token/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA) | verified, exact match ([Sourcify](https://repo.sourcify.dev/4663/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA)) |
+
+Deployed at block `140897005` in transaction
+[`0xf82d597d…4e1bed`](https://robinhoodchain.blockscout.com/tx/0xf82d597d732cb607c5975d7bd62273b169908e7010b812778199951ae14e1bed),
+compiled with solc `0.8.28`, EVM `cancun`, optimizer on (200 runs). Constructor: treasury
+`0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63`, round duration `60` seconds.
+
+The same addresses are in [`web/assets/js/deployments.js`](web/assets/js/deployments.js), which the keeper and the
+website read.
+
+## How a round works
+
+1. **Pick tiles.** The board has 30 tiles, one per US stock: AAPL, MSFT, NVDA, GOOGL, AMZN, META, TSLA, AVGO, NFLX,
+   AMD, PLTR, COIN, HOOD, MSTR, JPM, V, MA, ORCL, CRM, COST, WMT, DIS, UBER, INTC, KO, NKE, MCD, ADBE, PYPL, BA.
+2. **Deploy.** `deploy(tileMask, amountPerTile)` puts the same amount of ETH on every tile in the bitmask. The minimum
+   is `0.0001 ETH` a tile. You can deploy several times in one round.
+3. **The round closes** after 60 seconds. The contract records the next L2 block as the round's target block.
+4. **The strike.** Once the target block exists, its hash decides one winning tile (see
+   [How the strike is decided](#how-the-strike-is-decided)).
+5. **Payout.** A 10% protocol fee is taken from the round's ETH. Everyone on the winning tile splits the rest, plus any
+   rolled-over pot, pro-rata to their stake on that tile, and mines the round's OFFM.
+6. **Claim** whenever you like with `claim(roundIds)`. Each round can be claimed once per wallet.
+
+If nobody was on the winning tile, the round's ETH (after the fee) rolls over into the next paying round's pot.
+
+Rounds advance themselves: every `deploy`, `claim` and the public `crank()` closes an expired round, opens the next one
+and settles up to four closed rounds whose target block has passed. A round in which nobody deployed is left open past
+its end until the next deploy closes it and opens a fresh 60-second round; empty rounds mint nothing.
+
+## OFFM emission
+
+| | |
 | --- | --- |
-| Ronde | `deploy(tileMask, amountPerTile)` memilih saham lewat bitmask 30 bit. Setelah waktunya habis, siapa pun bisa `crank()`. |
-| Acak | Hash blok L2 pertama setelah ronde tutup (`ArbSys.arbBlockHash`), dicampur entropi semua deploy di ronde itu. Kalau hash sudah lewat 250 blok, target dipindah ke blok berikutnya. |
-| Pembagian ETH | 90% ke penambang saham yang strike (pro-rata). Fee 10%: setengah ke Vault, setengah ke treasury. Kalau saham yang strike kosong, ETH ronde itu menggulung ke pot ronde berikutnya. |
-| OFFM per ronde | 50 OFFM, halving tiap 210.000 ronde. 70% ke penambang saham yang strike, 20% ke Mother Lode, 10% ke Vault. |
-| Lucky Strike | Peluang 1 dari 4: seluruh bagian OFFM penambang jatuh ke satu orang (berbobot sesuai deposit). |
-| Mother Lode | Peluang 1 dari 625: jackpot OFFM yang terkumpul dibagi ke penambang saham yang strike. |
-| Stock Veins | Owner bisa memasang token saham Robinhood ke sebuah tile; tiap kali tile itu strike, penambangnya dapat bagian token saham dari cadangan kontrak. |
-| Vault | Stake OFFM, terima setengah fee ETH dan 10% OFFM setiap ronde. Tanpa lock-up. |
+| Reward per mined round | 50 OFFM |
+| Halving | every 210,000 mined rounds |
+| Maximum supply | 21,000,000 OFFM |
+| Minter | the OffMiner contract only; no premine, no team allocation |
 
-Tidak ada admin yang memilih pemenang. Owner hanya bisa mengubah fee (maks 15%), deposit minimum (maks 1 ETH),
-treasury, vein, dan menjeda deploy baru (claim dan unstake tetap jalan).
+Only rounds with at least one deploy count as mined, so the halving clock follows real activity. Each mined round's
+reward is split:
 
-## Yang sudah diuji
+- **70%** to the miners on the winning tile, pro-rata (or to one of them in a Lucky Strike);
+- **20%** to the Mother Lode pool;
+- **10%** to Vault stakers (to the Mother Lode while nobody stakes).
 
-- `forge test`: 21 tes lulus, termasuk fuzz solvency (kontrak selalu memegang cukup ETH untuk semua klaim).
-- `bash tools/fork-test.sh`: alur penuh pada fork Robinhood Chain mainnet, memakai kontrak yang ter-deploy dan state aslinya
-  (deploy, keeper menutup dan menyelesaikan ronde, claim ETH dan OFFM, stake dan claim Vault, fee ke treasury).
-  12/12 lulus. Tanpa ETH sungguhan: dompet uji dibuat baru dan hanya diisi di fork.
-- End-to-end di anvil lokal (dengan ArbSys tiruan di 0x64) lewat browser: deploy, strike, claim, rollover,
-  stake/claim Vault, Stock Vein + withdraw token saham.
-- Mainnet Robinhood Chain: chain id, `arbBlockNumber` dan `arbBlockHash` di 0x64 dicek langsung dari RPC.
-## Live di Robinhood Chain mainnet
+If the winning tile was empty, the winners' 70% also goes to the Mother Lode.
 
-| | Alamat |
+## Lucky Strike, Mother Lode, Stock Veins
+
+- **Lucky Strike**, 1 round in 4: the winning tile's whole OFFM share goes to a single miner on that tile, picked at
+  random and weighted by stake. The ETH pot is still split pro-rata.
+- **Mother Lode**, 1 paying round in 625: the entire Mother Lode pool pays out to the winning tile's miners, pro-rata.
+- **Stock Veins**: the owner can attach a stock token to a tile. While the contract holds a reserve of that token,
+  each round the tile wins drops a fixed amount of it to the tile's miners, pro-rata; winners withdraw it with
+  `withdrawStock(token)`. Drops are paid only from tokens the contract holds, and tokens owed to miners are reserved
+  and cannot be taken back. **No veins are funded on mainnet yet.**
+
+## The Vault
+
+Stake OFFM with `stake(amount)` to earn:
+
+- half of the 10% protocol fee on every round's ETH (`vaultFeeShareBps = 5000`);
+- 10% of every mined round's OFFM.
+
+Rewards accrue per share and are claimed with `claimVault()`. `unstake(amount)` has no lock-up. While nothing is
+staked, the Vault's fee share goes to the treasury and its OFFM share to the Mother Lode.
+
+## How the strike is decided
+
+On Arbitrum Orbit chains such as Robinhood Chain, `block.number` reports the parent chain's block and `blockhash()` is
+not suitable for randomness. OffMiner reads L2 block numbers and hashes from the ArbSys precompile at `0x64`.
+
+When a round closes, `targetBlock = arbBlockNumber() + 1`. When that block is in the past, the seed is
+
+```solidity
+seed = keccak256(abi.encode(arbBlockHash(targetBlock), roundId, entropy));
+winningTile = uint256(seed) % 30;
+```
+
+`entropy` is updated by every deploy in the round (sender, tiles, amount, timestamp). If the target block is more than
+250 blocks old when settlement is attempted, the round is re-targeted to a fresh future block instead of using an
+expired hash. Lucky Strike and Mother Lode draws derive from the same seed with distinct salts.
+
+## What the owner can and cannot do
+
+The owner can:
+
+- set the protocol fee, capped in code at 15% (currently 10%), and the Vault's share of it;
+- set the minimum deploy, capped at 1 ETH (currently 0.0001 ETH);
+- pause **new deploys** (claims, cranks, staking, unstaking and withdrawals keep working);
+- change the treasury address, which receives the treasury share of fees via the public `withdrawTreasury()`;
+- attach or detach Stock Veins, and recover stock tokens that are not reserved for miners.
+
+The owner cannot mint OFFM, move ETH out of round pots or the Vault, move OFFM out of the contract, or take stock
+tokens owed to miners. Ownership transfer is two-step (`transferOwnership`, then `acceptOwnership`).
+
+## Verify it yourself
+
+| Claim | Where to check |
 | --- | --- |
-| OffMiner | [`0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB`](https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB) |
-| OFFM | [`0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA`](https://robinhoodchain.blockscout.com/address/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA) |
-| Owner dan treasury | `0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63` |
+| The deployed code is this source | Blockscout shows both contracts as verified with an exact match; or rebuild with `forge build` and compare. |
+| Rounds are struck and paid on-chain | `RoundSettled` and `Claimed` events on the [OffMiner contract](https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB?tab=logs). |
+| OFFM comes only from play | [OFFM holders and transfers](https://robinhoodchain.blockscout.com/token/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA); `mint` can only be called by OffMiner, and total supply equals `totalOffmMined`. |
+| Where the fee goes | `feeBps` and `vaultFeeShareBps` in `state()`; `withdrawTreasury()` sends only `treasuryEth`. |
+| Stock Veins | `VeinSet` events and `veins(tile)`. None are funded yet. |
+| Everything on the site | The landing page's "Check it yourself" panel reads each of these live, with links. |
 
-Di-deploy di blok 140897005, tx `0xf82d597d732cb607c5975d7bd62273b169908e7010b812778199951ae14e1bed`.
-Source kedua kontrak terverifikasi di Sourcify (exact match):
-[OffMiner](https://repo.sourcify.dev/4663/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB),
-[OFFM](https://repo.sourcify.dev/4663/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA).
-Situs: https://offminer.com
+The site, the keeper and the scripts in this repository all talk to the same public RPC as anyone else:
+`https://rpc.mainnet.chain.robinhood.com` (with `https://offminer.com/rpc`, a plain pass-through to it, as a fallback).
 
-## Jalankan lokal
+## Team test rounds
 
-Butuh Node 20+, [Foundry](https://book.getfoundry.sh/getting-started/installation), dan `jq`.
+Before players arrive, the team plays a few real rounds from the deployer wallet
+(`0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63`) with [`tools/team-rounds.js`](tools/team-rounds.js), so every path is
+exercised on mainnet: deploy, close, strike, settle, claim, Vault staking and fee payouts, and the treasury
+withdrawal. Each of those rounds puts the minimum on all 30 tiles, so the team wallet is the only miner and always
+on the winning tile. The site labels such rounds **team test round**; they are not player activity.
 
 ```bash
-npm install
-(cd contracts && forge build)       # kompilasi kontrak
-npm run build                       # ABI dari Foundry + bundle viem untuk browser
-anvil --block-time 1                # terminal 1
-bash tools/deploy-local.sh          # terminal 2: deploy ke anvil, tulis alamat ke web/assets/js/deployments.js
-NET=local KEEPER_KEY=<private key anvil mana pun> CRANK_EMPTY=1 npm run keeper   # terminal 3
-npm run serve                       # buka http://localhost:5173/?net=local&burner=1
+ACCOUNT=<keystore> ROUNDS=5 node tools/team-rounds.js
 ```
 
-`?burner=1` (atau 2, 3) memakai akun tes anvil yang ditandatangani di halaman, tanpa wallet. Hanya untuk lokal.
+## The website
 
-## Deploy ke Robinhood Chain mainnet
+`web/` is a static site served by Vercel (`vercel.json`): no build step, no backend.
 
-1. **RPC.** Endpoint resmi `https://rpc.mainnet.chain.robinhood.com` diblokir di beberapa ISP (termasuk koneksi
-   tempat proyek ini dibuat). Mirror publik `https://robinhood.drpc.org` jalan tapi dibatasi rate. Untuk produksi,
-   pakai provider berbayar (Alchemy, QuickNode, dRPC berbayar) dan taruh URL-nya paling depan di
-   `NETWORKS.robinhood.rpcUrls` di `web/assets/js/config.js`.
+- `index.html`: the landing page, with live round data, the "Check it yourself" panel and the 3D GPU hero
+  (three.js, loaded after the page; its coin labels are the contract's real parameters).
+- `mine.html`: the board. Connect a wallet, pick tiles, deploy, follow the round and claim.
+- `vault.html`: stake OFFM and claim Vault rewards.
+- `docs.html`: the rules, the randomness, the contracts and the owner's limits.
+- `assets/js/`: plain ES modules. `chain.js` and `config.js` set up viem against Robinhood Chain; `abi.js` and
+  `deployments.js` are generated from the contracts and the deploy.
+- `/rpc` on offminer.com is a Vercel rewrite to the official RPC, for visitors whose network cannot reach it directly.
 
-   ```bash
-   export RPC_URL=https://robinhood.drpc.org
-   ```
+Run it locally with `npm run serve` (port 5173). `npm run build` regenerates the ABI and the vendored viem and
+three.js bundles.
 
-2. **Wallet deployer.** Deployer: `0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63`. Isi dengan ETH di Robinhood Chain
-   (bridge dari Ethereum). Deploy kontrak butuh ~5,4 juta gas × 0,02 gwei ≈ 0,00011 ETH (data L1 di chain ini
-   bertarif 0); 0,003 ETH sudah cukup untuk deploy plus beberapa transaksi admin. Simpan kuncinya di keystore
-   Foundry, jangan di file atau chat:
+## Repository layout
 
-   ```bash
-   cast wallet import offminer-deployer --interactive
-   ```
+```
+contracts/
+  src/OffMiner.sol           the game: board, rounds, settlement, claims, Vault, veins
+  src/OffMinerToken.sol      OFFM, an ERC-20 with a 21M cap, mintable only by OffMiner
+  src/mocks/                 ArbSys and stock-token stand-ins for tests and local chains
+  test/OffMiner.t.sol        21 Foundry tests, including a solvency fuzz test
+  script/Deploy.s.sol        deploy script
+  lib/forge-std              forge-std v1.18, vendored
+  broadcast/…/4663/          the mainnet deploy transaction, as Foundry recorded it
+keeper/keeper.js             the crank bot (Node, viem)
+tools/
+  deploy-mainnet.sh          deploy to Robinhood Chain from a Foundry keystore and record the addresses
+  deploy-local.sh            full local setup on anvil, with mock stock veins
+  fork-test.sh               end-to-end test of the live deployment on a mainnet fork
+  team-rounds.js             the team test rounds (see above)
+  export-abi.js              writes web/assets/js/abi.js from the compiled contracts
+  set-deployment.js          writes web/assets/js/deployments.js
+  serve.js                   local static server
+web/                         the website (see above)
+docs/operator-guide.id.md    operator notes in Indonesian: deploy, keeper, proxy
+vercel.json                  hosting: clean URLs, cache and security headers, the /rpc rewrite
+```
 
-   Jalan pintas untuk langkah 2–4: `bash tools/deploy-mainnet.sh` mengimpor key ke keystore kalau belum ada, menunggu
-   saldo masuk, men-deploy, lalu mencatat alamatnya di `web/assets/js/deployments.js`.
+## Build and test
 
-3. **Deploy kontrak.** `TREASURY` opsional (default alamat deployer), `ROUND_DURATION` opsional (default 60 detik).
+Requirements: [Foundry](https://getfoundry.sh) and Node 20 or later.
 
-   ```bash
-   cd contracts
-   forge script script/Deploy.s.sol --rpc-url $RPC_URL --broadcast \
-     --account offminer-deployer --sender 0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63
-   cd ..
-   ```
+```bash
+git clone https://github.com/Offminer/offminer.git
+cd offminer
+npm install
+(cd contracts && forge build && forge test)
+```
 
-   Log-nya mencetak alamat `OffMiner` dan `OFFM token`. Catat juga nomor bloknya (`cast block-number --rpc-url $RPC_URL`).
+The test suite covers deploys and input checks, the full round cycle through the real crank path, re-targeting after
+the hash window, pro-rata splits and fees, rollovers, Lucky Strike weighting, the Mother Lode, Vault accounting, Stock
+Vein drops and withdrawals, the halving, pausing, admin limits, two-step ownership, and a fuzz test that the contract
+always holds enough ETH for every claim.
 
-4. **Catat alamat untuk situs dan keeper:**
+**End-to-end on a mainnet fork.** `bash tools/fork-test.sh` forks Robinhood Chain, plays two rounds against the deployed
+contract with fresh wallets while `keeper.js` does the cranking, and checks claims, the Vault and treasury fees. No real
+ETH is spent. Note: on Robinhood Chain, anvil's well-known default accounts carry an EIP-7702 delegation to a sweeper
+contract, so the script never uses them.
 
-   ```bash
-   node tools/set-deployment.js robinhood <alamat OffMiner> <alamat OFFM> <nomor blok>
-   ```
+## Run a keeper
 
-5. **Jalankan keeper.** Keeper memanggil `crank()` saat ronde yang berisi ETH habis waktunya, lalu sekali lagi untuk
-   menyelesaikannya (sekitar 67 ribu + 162 ribu gas, kurang dari 0,000005 ETH per ronde yang dimainkan). Ronde kosong
-   dibiarkan: deploy berikutnya menutupnya sendiri dan membuka ronde baru, jadi papan yang sepi tidak memakan gas.
-   Keeper tidak punya hak khusus; siapa pun bisa menjalankannya, dan tombol "Advance the round" di papan muncul kalau
-   ronde macet.
+The keeper calls `crank()` when a round that holds ETH has ended and again when a closed round can settle. It has no
+special rights; anyone can run one, and several can run at once. Empty rounds are left for the next deploy, so an idle
+board costs nothing. Each played round costs the keeper two transactions, roughly 67k and 150–300k gas.
 
-   Keeper mencoba RPC resmi dulu, lalu `offminer.com/rpc`, lalu mirror drpc, dan tidur sampai ronde berakhir.
+```bash
+# sign with a Foundry keystore (password asked in the terminal)
+KEEPER_ACCOUNT=my-keeper npm run keeper
 
-   Di Mac ini, dengan keystore Foundry (password diketik di terminal; `caffeinate` menahan Mac agar tidak tidur):
+# or with a key held as a secret on a server
+KEEPER_KEY=0x... npm run keeper
+```
 
-   ```bash
-   caffeinate -i env KEEPER_ACCOUNT=offminer-deployer npm run keeper
-   ```
+| Variable | Default |
+| --- | --- |
+| `RPC_URL` | `https://rpc.mainnet.chain.robinhood.com,https://offminer.com/rpc,https://robinhood.drpc.org` (tried in order) |
+| `MINER` | the `robinhood` entry in `web/assets/js/deployments.js` |
+| `IDLE_MS` | `15000`: how often to look while no round needs the keeper |
+| `CRANK_EMPTY` | unset; `1` cranks empty rounds too |
 
-   Di server yang selalu hidup (VPS, Railway, Fly), pakai wallet terpisah yang hanya berisi ETH untuk gas, dan simpan
-   key-nya sebagai secret `KEEPER_KEY`:
+## Deploy your own
 
-   ```bash
-   KEEPER_KEY=0x... npm run keeper
-   ```
+Local chain:
 
-6. **Hosting situs.** Folder `web/` statis murni, tanpa build. Situs ini di-host di Vercel (`vercel.json` menunjuk ke
-   `web/`, URL tanpa `.html`, `www` dialihkan ke domain utama). Setelah langkah 4, commit `deployments.js` dan
-   deploy ulang:
+```bash
+anvil --block-time 1
+bash tools/deploy-local.sh
+NET=local KEEPER_KEY=<an anvil key> CRANK_EMPTY=1 npm run keeper
+```
 
-   ```bash
-   git add web/assets/js/deployments.js && git commit -m "Record mainnet deployment" && git push
-   vercel deploy --prod
-   ```
+Robinhood Chain mainnet, from a Foundry keystore (it waits for gas money, deploys and records the addresses):
 
-7. **(Opsional) Stock Veins dengan token saham asli.** Kirim token saham Robinhood ke alamat OffMiner, lalu pasang
-   ke tile-nya. Contoh NVDA (tile 2) dan GOOGL (tile 3), 18 desimal:
+```bash
+SENDER=<your address> ACCOUNT=<keystore name> bash tools/deploy-mainnet.sh
+```
 
-   ```bash
-   NVDA=0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec
-   GOOGL=0x2e0847e8910a9732eb3fb1bb4b70a580adad4fe3
-   cast send $NVDA "transfer(address,uint256)" <OffMiner> 1ether --rpc-url $RPC_URL --account deployer
-   cast send <OffMiner> "setVein(uint256,address,uint96)" 2 $NVDA 0.01ether --rpc-url $RPC_URL --account deployer
-   ```
+Bridge ETH to Robinhood Chain through the official routes listed in the
+[Robinhood Chain docs](https://docs.robinhood.com/chain/bridging/).
 
-   Urutan tile ada di `web/assets/js/stocks.js` (0 = AAPL … 29 = BA). Cek dulu alamat token saham di
-   [explorer](https://robinhoodchain.blockscout.com) sebelum dipakai. Token saham Robinhood tidak tersedia untuk
-   pengguna di AS, Inggris, Kanada, Swiss, dan UEA; pastikan pembagiannya sesuai aturan di wilayah Anda.
+## Security
 
-8. **Verifikasi kontrak** di Blockscout (opsional tapi disarankan):
+See [SECURITY.md](SECURITY.md). Please report vulnerabilities privately rather than in a public issue.
 
-   ```bash
-   cd contracts
-   forge verify-contract <OffMiner> src/OffMiner.sol:OffMiner --chain-id 4663 \
-     --verifier blockscout --verifier-url https://robinhoodchain.blockscout.com/api/ \
-     --constructor-args $(cast abi-encode "constructor(address,uint64)" <treasury> 60)
-   ```
+## Disclaimer
 
-## Model kepercayaan dan risiko
+OffMiner is an independent project. It is not affiliated with, endorsed by or sponsored by Robinhood or any company
+whose stock appears on the board; company names and tickers only identify the tiles. OFFM is a game token, not a share
+or claim on any company. Mining is a game of chance: in every round 29 of 30 tiles lose. Nothing here is investment
+advice. The contracts have not been audited by a third party; use them at your own risk.
 
-- Keacakan berasal dari hash blok Robinhood Chain. Chain ini Arbitrum Orbit dengan satu sequencer; sequencer secara
-  teori bisa memengaruhi urutan atau isi blok. Untuk taruhan kecil ini wajar, untuk taruhan besar pertimbangkan VRF
-  (mis. Chainlink, jika sudah tersedia di chain ini).
-- Kontrak belum diaudit. Mulai dengan deposit minimum kecil dan batasi promosi sampai ada audit.
-- Ini game peluang. Cek aturan perjudian dan sekuritas di wilayah tempat situs ditawarkan sebelum peluncuran publik.
+## License
 
-## Aset
-
-- Logo saham: logo publik perusahaan (SVG dari assets.parqet.com, HOOD dari nvstly), dipakai hanya untuk
-  mengenali saham. Merek tetap milik pemiliknya.
-- Logo helm OffMiner, gambar gudang mining untuk hero dan footer: aset milik proyek ini (dari pemilik proyek).
-  Logo dibuat ulang sebagai SVG di `web/assets/img/logo.svg` dan `web/favicon.svg`.
-- Gambar Vault dan kartu produk dirender dengan three.js; tidak menyalin aset offrouter.org.
-- Font: Archivo, Inter Tight, Geist Mono (SIL Open Font License), di-host sendiri.
+[MIT](LICENSE)

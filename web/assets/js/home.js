@@ -1,8 +1,10 @@
 // Landing page: the stock marquee, the board teaser, live numbers and the live round card.
 import { $, $$, h, fmt } from './site.js';
 import { STOCKS } from './stocks.js';
-import { LIVE, NET } from './config.js';
-import { read } from './chain.js';
+import { LIVE, NET, MINER, DEPLOYMENT } from './config.js';
+import { read, readToken, pub } from './chain.js';
+import { minerAbi } from './abi.js';
+import { soundOn, setSound, onSound, onUnlock, isUnlocked, unlockedBy } from './sound.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -20,8 +22,9 @@ let strikeAt = -1;
 function strike(i) {
   tiles.forEach((t) => t.classList.toggle('strike', Number(t.dataset.i) === i));
 }
+let demo = 0;
 if (!calm) {
-  setInterval(() => {
+  demo = setInterval(() => {
     if (document.hidden) return;
     let next;
     do next = Math.floor(Math.random() * tiles.length);
@@ -97,6 +100,42 @@ if (!calm) {
   new ResizeObserver(() => { size(); start(); }).observe(canvas);
 }
 
+// ------------------------------------------------------------------ the GPU, and its sound
+// three.js is fetched after the page has loaded, and only where WebGL works.
+const gpuCanvas = $('[data-gpu]');
+const soundBtn = $('[data-sound]');
+const webgl = (() => {
+  try {
+    const c = document.createElement('canvas');
+    return Boolean(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+})();
+if (gpuCanvas && webgl) {
+  const openingUntil = document.documentElement.classList.contains('opening') ? 1750 : 0;
+  const start = () =>
+    import('./gpu.js')
+      .then(({ mountGpu }) => {
+        const gpu = mountGpu({ canvas: gpuCanvas, pops: $('[data-gpu-pops]'), hero: $('.open'), calm, openingUntil });
+        if (gpu && !calm) soundBtn.hidden = false;
+      })
+      .catch((e) => console.warn('gpu', e));
+  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 150));
+  if (document.readyState === 'complete') idle(start);
+  else addEventListener('load', () => idle(start), { once: true });
+}
+if (soundBtn) {
+  const label = $('[data-sound-label]', soundBtn);
+  const paint = (on) => {
+    soundBtn.setAttribute('aria-pressed', String(on));
+    label.textContent = !on ? 'Sound off' : isUnlocked() ? 'Sound on' : 'Tap for sound';
+  };
+  onSound(paint);
+  onUnlock(() => paint(soundOn()));
+  soundBtn.addEventListener('click', (e) => setSound(unlockedBy() === e ? true : !soundOn()));
+}
+
 // ------------------------------------------------------------------ live data
 $('[data-rc-net]').textContent = NET.name;
 const timerEl = $('[data-rc-timer]');
@@ -148,7 +187,9 @@ if (!LIVE) {
           const st = STOCKS[r.winningTile];
           const box = $('[data-rc-strike]');
           box.replaceChildren(h(`<img src="${st.logo}" alt="">`), h(`<span>Round ${id}: <b class="accent">${st.t}</b> struck, ${fmt.eth(r.pot)} ETH to its miners</span>`));
-          if (!counted) strike(r.winningTile);
+          clearInterval(demo);
+          strike(r.winningTile);
+          $('[data-board-note]').innerHTML = `Last strike on mainnet: round ${id}, <b>${st.t}</b>. The live board is at <a href="/mine">/mine</a>.`;
           break;
         }
       }
@@ -186,10 +227,71 @@ if (!LIVE) {
       const state = $('[data-pulse-state]');
       $('span', state).textContent = `Live from ${NET.name}.`;
       state.hidden = false;
+      paintProof(s).catch((e) => console.warn('proof', e));
     } catch (e) {
       console.warn('live data unavailable', e);
     }
   }
+  // ---------------------------------------------------------------- proof panel
+  const proofRow = (key, text, ok) => {
+    const li = $(`[data-proof="${key}"]`);
+    $('[data-proof-text]', li).textContent = text;
+    $('.proof-dot', li).className = `proof-dot ${ok ? 'is-ok' : 'is-wait'}`;
+  };
+  let veinsRead = false;
+  let roundsAt = -1n;
+  // The deployer wallet. Rounds it plays alone are the disclosed team test rounds, and are labelled as such.
+  const TEAM = '0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63';
+  // One log query instead of thirty calls: a tile can only carry a vein the owner set with VeinSet.
+  async function paintVeins() {
+    const logs = await pub.getContractEvents({ address: MINER, abi: minerAbi, eventName: 'VeinSet', fromBlock: BigInt(DEPLOYMENT.block || 0) });
+    const tiles = [...new Set(logs.map((l) => l.args.tile))];
+    const veins = await Promise.all(tiles.map((t) => read('veins', [t])));
+    const funded = veins.filter(([token, drop]) => drop > 0n && !/^0x0+$/.test(token)).length;
+    proofRow('veins', funded
+      ? `${funded} tile${funded === 1 ? '' : 's'} carry a stock reserve and pay drops when they strike.`
+      : 'Built into the contract, but no tile is funded yet, so no stock drops are paid today.', funded > 0);
+    $('[data-veins-card]').textContent = funded ? `${funded} tile${funded === 1 ? '' : 's'} funded now` : 'Built in, not funded yet';
+  }
+  async function paintProof(s) {
+    const mined = Number(s.minedRounds);
+    proofRow('rounds', mined
+      ? `${mined.toLocaleString('en-US')} played round${mined === 1 ? '' : 's'} struck and settled, ${fmt.eth(s.totalEthDeployed)} ETH deployed in all.`
+      : `None yet. Round ${s.currentRoundId} is open; its 60-second clock starts with the first deploy.`, mined > 0);
+    const supply = await readToken('totalSupply');
+    proofRow('supply', supply
+      ? `${fmt.tok(supply)} OFFM minted by settled rounds, of a 21,000,000 cap. No premine, no team allocation.`
+      : 'Supply is 0: no premine and no team allocation. The first settled round mints the first 50 OFFM.', true);
+    const fee = Number(s.feeBps) / 100;
+    const vault = (fee * Number(s.vaultFeeShareBps)) / 10000;
+    proofRow('fees', `${fee}% of each round's ETH: ${vault}% to Vault stakers, ${fee - vault}% to the treasury (all of it while nobody stakes). The other ${100 - fee}% goes to the winning tile.`, true);
+    if (!veinsRead) {
+      veinsRead = true;
+      paintVeins().catch((e) => {
+        veinsRead = false; // try again on the next refresh
+        console.warn('veins', e);
+      });
+    }
+    if (s.settleCursor !== roundsAt) {
+      const list = $('[data-proof-rounds]');
+      const ids = [];
+      for (let id = Number(s.settleCursor) - 1; id > 0 && ids.length < 8; id--) ids.push(id);
+      const rounds = await Promise.all(ids.map((id) => read('getRound', [BigInt(id)]).then(([r]) => ({ id, r }))));
+      const played = rounds.filter(({ r }) => r.settled && r.totalDeployed > 0n).slice(0, 5);
+      await Promise.all(played.map(async (p) => {
+        p.team = p.r.miners === 1 && (await read('getStakes', [BigInt(p.id), TEAM])).some((v) => v > 0n);
+      }));
+      list.innerHTML = played.length
+        ? played.map(({ id, r, team }) => {
+            const st = STOCKS[r.winningTile];
+            const extra = [r.luckyStrike && 'Lucky Strike', r.motherlode && 'Mother Lode'].filter(Boolean).join(' · ');
+            return `<li><img src="${st.logo}" alt=""><span>Round ${id}: <b>${st.t}</b> struck<small>${team ? 'team test round' : `${r.miners} miner${r.miners === 1 ? '' : 's'}`} · ${fmt.eth(r.totalDeployed)} ETH deployed${extra ? ` · ${extra}` : ''}</small></span><span class="won">${r.pot > 0n ? `+${fmt.eth(r.pot)} ETH` : 'rolled over'}<small>+${fmt.tok(r.reward)} OFFM</small></span></li>`;
+          }).join('')
+        : '<li class="is-empty">No round has been played yet. The first deploy starts round 1, and its strike will show here with the payout and the OFFM it mined.</li>';
+      roundsAt = s.settleCursor;
+    }
+  }
+
   refresh();
   setInterval(() => document.hidden || refresh(), 6000);
 }

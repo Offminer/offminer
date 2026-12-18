@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>document.documentElement.dataset.theme = localStorage.getItem('offminer:theme') || 'light';</script>
+<script>try { if (!sessionStorage.getItem('offminer:opened') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('opening'); sessionStorage.setItem('offminer:opened', '1'); } } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OffMiner | Mine US stocks on Robinhood Chain</title>
 <meta name="description" content="Thirty US stocks on one board. Deploy ETH on the ones you believe in. Every minute one stock strikes: its miners split the round and mine fresh OFFM. On Robinhood Chain.">
@@ -30,6 +31,15 @@
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
+<div class="opening-veil" aria-hidden="true">
+  <i class="veil-half veil-top"></i><i class="veil-half veil-bottom"></i>
+  <div class="opening-core">
+    <img class="opening-logo" src="/assets/img/logo-glyph.svg" alt="" width="120" height="93">
+    <p class="opening-word"><span style="--i:0">O</span><span style="--i:1">F</span><span style="--i:2">F</span><span style="--i:3">M</span><span style="--i:4">I</span><span style="--i:5">N</span><span style="--i:6">E</span><span style="--i:7">R</span></p>
+    <p class="opening-tag">Thirty stocks &middot; one strike a minute</p>
+  </div>
+  <i class="opening-seam"></i>
+</div>
 <site-nav></site-nav>
 
 <main id="main">
@@ -41,6 +51,8 @@
     <canvas class="dust" data-dust></canvas>
   </div>
   <div class="open-shade" aria-hidden="true"></div>
+  <canvas class="gpu-canvas" data-gpu aria-hidden="true"></canvas>
+  <div class="gpu-pops" data-gpu-pops aria-hidden="true"></div>
   <div class="wrap open-inner">
     <div class="open-copy">
       <h1 class="intro" style="--d:1">Mine US stocks <span class="btc">on-chain.</span></h1>
@@ -59,6 +71,11 @@
     </a>
   </div>
   <div class="open-scroll" aria-hidden="true"><span></span></div>
+  <button class="sound-btn" type="button" data-sound aria-pressed="true" hidden>
+    <svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+    <svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+    <span data-sound-label>Sound</span>
+  </button>
 </section>
 
 <section class="tickers on-film" aria-labelledby="tickers-label">
@@ -84,6 +101,26 @@
       <a class="btn btn-primary" href="/mine">Open the board</a>
       <a class="link" href="/docs#contracts" data-contract-link>See the contracts</a>
     </p>
+    <div class="proof reveal" style="--i:3">
+      <div class="proof-head">
+        <h3>Check it yourself</h3>
+        <p>Each claim on this page and where to verify it. Statuses are read live from the chain.</p>
+      </div>
+      <ul class="proof-list">
+        <li><i class="proof-dot is-ok"></i><div><b>Source verified, exact match</b><span>The deployed bytecode matches the published Solidity source, compiler settings included.</span></div><p class="proof-links"><a href="https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB?tab=contract" target="_blank" rel="noopener">OffMiner</a><a href="https://robinhoodchain.blockscout.com/address/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA?tab=contract" target="_blank" rel="noopener">OFFM</a></p></li>
+        <li><i class="proof-dot is-ok"></i><div><b>Open source</b><span>Contracts, 21 Foundry tests, the keeper bot and the deploy scripts, MIT licensed.</span></div><p class="proof-links"><a href="https://github.com/Offminer/offminer" target="_blank" rel="noopener">GitHub</a></p></li>
+        <li data-proof="rounds"><i class="proof-dot"></i><div><b>Rounds settled on mainnet</b><span data-proof-text>Reading the chain&hellip;</span></div><p class="proof-links"><a href="https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB?tab=logs" target="_blank" rel="noopener">Events</a></p></li>
+        <li data-proof="supply"><i class="proof-dot"></i><div><b>OFFM comes only from play</b><span data-proof-text>Reading the chain&hellip;</span></div><p class="proof-links"><a href="https://robinhoodchain.blockscout.com/token/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA?tab=holders" target="_blank" rel="noopener">Holders</a></p></li>
+        <li data-proof="fees"><i class="proof-dot"></i><div><b>Where the fee goes</b><span data-proof-text>Reading the chain&hellip;</span></div><p class="proof-links"><a href="https://robinhoodchain.blockscout.com/address/0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63" target="_blank" rel="noopener">Treasury</a></p></li>
+        <li><i class="proof-dot is-ok"></i><div><b>Rounds run themselves</b><span>Any wallet can call <code>crank()</code>. Our keeper calls it as soon as a played round ends, then again to settle it.</span></div><p class="proof-links"><a href="https://github.com/Offminer/offminer/blob/main/keeper/keeper.js" target="_blank" rel="noopener">keeper.js</a></p></li>
+        <li><i class="proof-dot is-ok"></i><div><b>Owner limits, in code</b><span>The fee is capped at 15%. The owner cannot mint OFFM, move round pots or touch the Vault; pausing stops new deploys only.</span></div><p class="proof-links"><a href="/docs#contracts">Docs</a></p></li>
+        <li data-proof="veins"><i class="proof-dot"></i><div><b>Stock Veins</b><span data-proof-text>Reading the chain&hellip;</span></div><p class="proof-links"><a href="/docs#veins">How veins work</a></p></li>
+      </ul>
+      <div class="proof-rounds">
+        <h4>Latest settled rounds</h4>
+        <ol data-proof-rounds><li class="is-empty">Reading the chain&hellip;</li></ol>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -95,7 +132,10 @@
       <p class="lede">Pick as many tiles as you like and put the same amount of ETH behind each. When the round closes, the next Robinhood Chain block decides which stock strikes. Nobody holds a key that could choose it.</p>
       <p><a class="btn btn-ghost" href="/mine">Pick your stocks</a></p>
     </div>
-    <a class="mini-board reveal" style="--i:1" href="/mine" aria-label="Open the mining board" data-mini-board></a>
+    <figure class="board-fig reveal" style="--i:1">
+      <a class="mini-board" href="/mine" aria-label="Open the mining board" data-mini-board></a>
+      <figcaption class="board-note" data-board-note>Illustration of a strike. The live board is at <a href="/mine">/mine</a>.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -149,7 +189,7 @@
           <p class="product-tag">Stock Veins</p>
           <h3>Strike real stock tokens</h3>
           <p>A tile can carry a reserve of its Robinhood stock token. When a funded tile strikes, its miners split a drop of that stock.</p>
-          <p class="product-num">Paid from reserves held on-chain</p>
+          <p class="product-num" data-veins-card>Built in, not funded yet</p>
         </div>
       </a>
       <a class="product reveal" href="/vault" style="--i:2">
@@ -158,7 +198,7 @@
           <p class="product-tag">Vault</p>
           <h3>Stake OFFM, earn ETH</h3>
           <p>Stakers share half of every protocol fee in ETH and 10% of all OFFM mined. Stake and unstake any time.</p>
-          <p class="product-num">Real yield, no lock-up</p>
+          <p class="product-num">Paid from round fees, no lock-up</p>
         </div>
       </a>
     </div>
