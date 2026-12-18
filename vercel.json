@@ -6,6 +6,7 @@
   "outputDirectory": "web",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [{ "source": "/rpc", "destination": "https://rpc.mainnet.chain.robinhood.com/" }],
   "redirects": [
     {
       "source": "/:path(.*)",

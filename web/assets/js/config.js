@@ -8,8 +8,11 @@ const NETWORKS = {
     id: 4663,
     name: 'Robinhood Chain',
     currency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-    // The official endpoint first, a public mirror as fallback. Put a dedicated provider first for production.
+    // Public endpoints, also offered to wallets when they add the chain: the official one first, a mirror as fallback.
     rpcUrls: ['https://rpc.mainnet.chain.robinhood.com', 'https://robinhood.drpc.org'],
+    // On the live site the page reads through /rpc first: vercel.json proxies it to the official endpoint, so
+    // visitors whose network blocks that host directly still load the board fast.
+    proxy: '/rpc',
     explorer: 'https://robinhoodchain.blockscout.com',
   },
   local: {
@@ -34,6 +37,8 @@ const devHost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 let wanted = params.get('net') || localStorage.getItem('offminer:net') || 'robinhood';
 if (wanted === 'local' && !devHost) wanted = 'robinhood';
 export const NET = NETWORKS[wanted] || NETWORKS.robinhood;
+/// Where the page itself reads chain data from, in order of preference.
+export const READ_URLS = NET.proxy && !devHost ? [new URL(NET.proxy, location.origin).href, ...NET.rpcUrls] : NET.rpcUrls;
 if (params.get('net')) localStorage.setItem('offminer:net', NET.key);
 
 export const DEPLOYMENT = deployments[NET.key] || {};

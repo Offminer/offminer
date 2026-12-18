@@ -12,7 +12,7 @@ import {
   ContractFunctionRevertedError,
 } from '../vendor/viem.js';
 import { minerAbi, tokenAbi } from './abi.js';
-import { NET, MINER, LIVE, BURNER, explorerTx } from './config.js';
+import { NET, MINER, LIVE, BURNER, READ_URLS, explorerTx } from './config.js';
 
 export const chain = defineChain({
   id: NET.id,
@@ -24,7 +24,7 @@ export const chain = defineChain({
 
 export const pub = createPublicClient({
   chain,
-  transport: fallback(NET.rpcUrls.map((u) => http(u, { batch: { wait: 16 }, retryCount: 1, timeout: 12_000 }))),
+  transport: fallback(READ_URLS.map((u) => http(u, { batch: { wait: 16 }, retryCount: 1, timeout: 12_000 }))),
 });
 
 export { LIVE, MINER };
