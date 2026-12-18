@@ -1,5 +1,5 @@
 // Shared page chrome: nav, footer, theme, scroll reveals, the wallet button and picker, toasts.
-import { NET, LIVE, MINER, explorerAddr } from './config.js';
+import { NET, LIVE, MINER, DEPLOYMENT, explorerAddr } from './config.js';
 import { connect, disconnect, restore, onWallet, availableWallets, onRightChain, switchChain, short, wallet } from './chain.js';
 
 export const $ = (s, el = document) => el.querySelector(s);
@@ -30,6 +30,22 @@ function toggleTheme() {
 
 // ------------------------------------------------------------------ nav and footer
 
+// Project links in the header. Set X_URL to the project's X account to make the X button live.
+const GITHUB_URL = 'https://github.com/shelbybrothers/offminer';
+const X_URL = '';
+const GITHUB_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.83.57A12 12 0 0 0 12 .3"/></svg>';
+const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.25 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z"/></svg>';
+const TOKEN_HREF = LIVE && DEPLOYMENT.offm && NET.explorer ? `${NET.explorer}/token/${DEPLOYMENT.offm}` : '/vault';
+const ext = (href) => (/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : '');
+
+function socials(cls) {
+  const x = X_URL
+    ? `<a class="${cls}" href="${X_URL}"${ext(X_URL)} aria-label="OffMiner on X">${X_ICON}<span>X</span></a>`
+    : `<span class="${cls} is-soon" role="link" aria-disabled="true" title="X account coming soon">${X_ICON}<span>X</span></span>`;
+  return `<a class="${cls}" href="${GITHUB_URL}"${ext(GITHUB_URL)} aria-label="OffMiner on GitHub">${GITHUB_ICON}<span>GitHub</span></a>${x}`;
+}
+const plate = () => `<a class="gold-plate" href="${TOKEN_HREF}"${ext(TOKEN_HREF)} title="OFFM token"><span>$OFFMINER</span></a>`;
+
 const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const link = (href, label) => `<a href="${href}"${here === href ? ' aria-current="page"' : ''}>${label}</a>`;
 
@@ -45,9 +61,11 @@ class SiteNav extends HTMLElement {
             ${link('/vault', 'Vault')}
             ${link('/#how', 'How it works')}
             ${link('/docs', 'Docs')}
+            <div class="nav-menu-extra">${plate()}${socials('nav-menu-social')}</div>
           </nav>
           <div class="nav-end">
-            <span class="net-pill" title="${NET.name}"><i></i>${NET.name}</span>
+            ${socials('icon-btn nav-social')}
+            ${plate()}
             <button class="icon-btn" data-theme-btn aria-label="Switch theme">${THEME_ICON[theme]}</button>
             <button class="btn btn-primary btn-sm" data-wallet-btn>Connect</button>
             <button class="icon-btn nav-burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -105,7 +123,7 @@ class SiteFooter extends HTMLElement {
             }<a href="/docs#contracts">All addresses</a></div>
           </div>
           <div class="foot-legal">
-            <p>OffMiner is an independent project. It is not affiliated with, endorsed by or sponsored by Robinhood or any company whose stock appears on the board. Company names and logos are trademarks of their owners and are shown only to identify each stock. Mining is a game of chance: every round, most tiles lose. Stock drops are paid only from reserves the contract actually holds; stock tokens carry their issuer's terms and may not be available where you live. Nothing here is investment advice.</p>
+            <p>Independent project, not affiliated with Robinhood or any listed company; logos belong to their owners. Mining is a game of chance. Not investment advice.</p>
             <p class="faint">© ${new Date().getFullYear()} offminer.com</p>
           </div>
         </div>

@@ -1,8 +1,4 @@
 /* The app pages: the board (mine), the Vault and the docs. */
-body.app { background:
-  radial-gradient(1200px 500px at 85% -10%, rgba(var(--glow), 0.12), transparent 70%),
-  radial-gradient(900px 400px at -10% 10%, rgba(var(--glow), 0.06), transparent 70%),
-  var(--bg); background-attachment: fixed; }
 
 .app-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; padding: clamp(36px, 5vw, 56px) 0 26px; }
 .app-head h1 { font-size: clamp(2rem, 3.6vw, 3rem); }
