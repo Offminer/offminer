@@ -74,7 +74,19 @@ async function send(label, request) {
     try {
       const hash = await wallet.writeContract({ address: MINER, abi: minerAbi, ...request });
       const receipt = await pub.waitForTransactionReceipt({ hash, timeout: 120_000 });
-      if (receipt.status !== 'success') throw new Error(`${label} reverted`);
+      if (receipt.status !== 'success') {
+        // Mined in the same block as a crank from the shared wallet, a call can revert once and pass a moment later.
+        // Only retry if a fresh simulation says it will pass now.
+        if (attempt < 3) {
+          await sleep(4000);
+          const ok = await pub.simulateContract({ address: MINER, abi: minerAbi, account, ...request }).then(() => true, () => false);
+          if (ok) {
+            console.log(`  ${label}: reverted once, retrying`);
+            continue;
+          }
+        }
+        throw new Error(`${label} reverted`);
+      }
       console.log(`  ${label.padEnd(16)} ${link(hash)}`);
       return receipt;
     } catch (e) {
@@ -109,6 +121,21 @@ const balance = await pub.getBalance({ address: account.address });
 console.log(`team wallet ${account.address}, balance ${eth(balance)}`);
 console.log(`OffMiner ${MINER}, ${ROUNDS} rounds of ${eth(stake)} (${eth(per)} on each of 30 tiles)`);
 if (balance < stake + 100_000_000_000_000n) throw new Error(`Needs at least ${eth(stake + 100_000_000_000_000n)} to play one round and pay gas.`);
+
+// Claim anything an earlier run left behind.
+{
+  const count = await read('userRoundCount', [account.address]);
+  const ids = count ? await read('getUserRounds', [account.address, 0n, count]) : [];
+  const open = [];
+  for (const id of ids) {
+    const [r] = await read('getRound', [id]);
+    if (r.settled && !(await read('claimed', [id, account.address]))) open.push(id);
+  }
+  if (open.length) {
+    console.log(`\nclaiming ${open.length} earlier round${open.length === 1 ? '' : 's'} (${open.join(', ')})`);
+    await send('claim earlier', { functionName: 'claim', args: [open] });
+  }
+}
 
 for (let n = 1; n <= ROUNDS; n++) {
   console.log(`\nround ${n} of ${ROUNDS}`);
