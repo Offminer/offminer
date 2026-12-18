@@ -49,7 +49,7 @@ function socials(cls) {
   return `<a class="${cls}" href="${GITHUB_URL}"${ext(GITHUB_URL)} aria-label="OffMiner on GitHub">${GITHUB_ICON}<span>GitHub</span></a>${x}`;
 }
 const plate = () => `<a class="gold-plate" href="${TOKEN_HREF}"${ext(TOKEN_HREF)} title="${BUY_URL ? 'Buy $OFFM' : 'OFFM, the OffMiner token, on Blockscout'}"><span>$OFFM</span></a>`;
-const caBar = () => TOKEN_CA ? `<div class="ca-bar"><div class="wrap ca-inner"><span class="ca-label">$OFFM CA</span><button class="ca-addr" data-copy="${TOKEN_CA}" title="Copy the contract address"><code>${TOKEN_CA}</code><span class="ca-copy">Copy</span></button>${BUY_URL ? `<a class="ca-buy" href="${BUY_URL}" target="_blank" rel="noopener">Buy $OFFM</a>` : ''}${NET.explorer ? `<a class="ca-scan" href="${NET.explorer}/token/${TOKEN_CA}" target="_blank" rel="noopener">Blockscout</a>` : ''}</div></div>` : '';
+const caBar = () => TOKEN_CA ? `<div class="ca-bar"><div class="wrap ca-inner"><span class="ca-label">$OFFM CA</span><span class="ca-note">PonsFamily launchpad token, 1B supply. Separate from the OFFM mined by rounds.</span><button class="ca-addr" data-copy="${TOKEN_CA}" title="Copy the contract address"><code>${TOKEN_CA}</code><span class="ca-copy">Copy</span></button>${BUY_URL ? `<a class="ca-buy" href="${BUY_URL}" target="_blank" rel="noopener">Buy $OFFM</a>` : ''}${NET.explorer ? `<a class="ca-scan" href="${NET.explorer}/token/${TOKEN_CA}" target="_blank" rel="noopener">Blockscout</a>` : ''}</div></div>` : '';
 
 const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const link = (href, label) => `<a href="${href}"${here === href ? ' aria-current="page"' : ''}>${label}</a>`;
