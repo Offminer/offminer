@@ -156,11 +156,12 @@ The site, the keeper and the scripts in this repository all talk to the same pub
 
 ## Team test rounds
 
-Before players arrive, the team plays a few real rounds from the deployer wallet
-(`0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63`) with [`tools/team-rounds.js`](tools/team-rounds.js), so every path is
-exercised on mainnet: deploy, close, strike, settle, claim, Vault staking and fee payouts, and the treasury
-withdrawal. Each of those rounds puts the minimum on all 30 tiles, so the team wallet is the only miner and always
-on the winning tile. The site labels such rounds **team test round**; they are not player activity.
+The team plays a few real rounds from the deployer wallet (`0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63`) with
+[`tools/team-rounds.js`](tools/team-rounds.js), so every path is exercised on mainnet: deploy, close, strike, settle,
+claim, Vault staking and fee payouts, and the treasury withdrawal. Each of those deploys puts the minimum on all 30
+tiles. A round where the team wallet was the only miner is labelled **team test round**; a round other miners joined
+too is labelled **incl. team wallet**. Neither counts the team as a player, and [offminer.com/rounds](https://offminer.com/rounds)
+shows every one of them with its transaction.
 
 ```bash
 ACCOUNT=<keystore> ROUNDS=5 node tools/team-rounds.js
@@ -174,6 +175,8 @@ ACCOUNT=<keystore> ROUNDS=5 node tools/team-rounds.js
   (three.js, loaded after the page; its coin labels are the contract's real parameters).
 - `mine.html`: the board. Connect a wallet, pick tiles, deploy, follow the round and claim.
 - `vault.html`: stake OFFM and claim Vault rewards.
+- `rounds.html`: the on-chain record. Every settled round, the latest deploys and every OFFM holder, rebuilt in the
+  browser from the contract's `RoundSettled`, `Deployed` and `Transfer` events, each row linked to Blockscout.
 - `docs.html`: the rules, the randomness, the contracts and the owner's limits.
 - `assets/js/`: plain ES modules. `chain.js` and `config.js` set up viem against Robinhood Chain; `abi.js` and
   `deployments.js` are generated from the contracts and the deploy.

@@ -279,13 +279,16 @@ if (!LIVE) {
       const rounds = await Promise.all(ids.map((id) => read('getRound', [BigInt(id)]).then(([r]) => ({ id, r }))));
       const played = rounds.filter(({ r }) => r.settled && r.totalDeployed > 0n).slice(0, 5);
       await Promise.all(played.map(async (p) => {
-        p.team = p.r.miners === 1 && (await read('getStakes', [BigInt(p.id), TEAM])).some((v) => v > 0n);
+        const inTeam = (await read('getStakes', [BigInt(p.id), TEAM])).some((v) => v > 0n);
+        p.team = inTeam && p.r.miners === 1;
+        p.mixed = inTeam && p.r.miners > 1;
       }));
       list.innerHTML = played.length
-        ? played.map(({ id, r, team }) => {
+        ? played.map((p) => {
+            const { id, r, team } = p;
             const st = STOCKS[r.winningTile];
             const extra = [r.luckyStrike && 'Lucky Strike', r.motherlode && 'Mother Lode'].filter(Boolean).join(' · ');
-            return `<li><img src="${st.logo}" alt=""><span>Round ${id}: <b>${st.t}</b> struck<small>${team ? 'team test round' : `${r.miners} miner${r.miners === 1 ? '' : 's'}`} · ${fmt.eth(r.totalDeployed)} ETH deployed${extra ? ` · ${extra}` : ''}</small></span><span class="won">${r.pot > 0n ? `+${fmt.eth(r.pot)} ETH` : 'rolled over'}<small>+${fmt.tok(r.reward)} OFFM</small></span></li>`;
+            return `<li><img src="${st.logo}" alt=""><span>Round ${id}: <b>${st.t}</b> struck<small>${team ? 'team test round' : `${r.miners} miner${r.miners === 1 ? '' : 's'}${p.mixed ? ' incl. team wallet' : ''}`} · ${fmt.eth(r.totalDeployed)} ETH deployed${extra ? ` · ${extra}` : ''}</small></span><span class="won">${r.winningDeployed > 0n ? `+${fmt.eth(r.pot)} ETH<small>+${fmt.tok(r.reward)} OFFM</small>` : 'rolled over<small>OFFM to Mother Lode</small>'}</span></li>`;
           }).join('')
         : '<li class="is-empty">No round has been played yet. The first deploy starts round 1, and its strike will show here with the payout and the OFFM it mined.</li>';
       roundsAt = s.settleCursor;

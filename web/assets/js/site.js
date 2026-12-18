@@ -59,6 +59,7 @@ class SiteNav extends HTMLElement {
           <nav class="nav-links" aria-label="Main">
             ${link('/mine', 'Mine')}
             ${link('/vault', 'Vault')}
+            ${link('/rounds', 'Rounds')}
             ${link('/#how', 'How it works')}
             ${link('/docs', 'Docs')}
             <div class="nav-menu-extra">${plate()}${socials('nav-menu-social')}</div>
@@ -114,7 +115,7 @@ class SiteFooter extends HTMLElement {
               <a class="brand" href="/">${MARK}<span>OffMiner</span></a>
               <p>Mine US stocks on Robinhood Chain. One stock strikes every round.</p>
             </div>
-            <div><h4>Mine</h4><a href="/mine">The board</a><a href="/vault">Vault</a><a href="/#live">Live numbers</a></div>
+            <div><h4>Mine</h4><a href="/mine">The board</a><a href="/vault">Vault</a><a href="/rounds">Round history</a><a href="/#live">Live numbers</a></div>
             <div><h4>Learn</h4><a href="/#how">How it works</a><a href="/docs">Docs</a><a href="/docs#fair">Fairness</a></div>
             <div><h4>Contracts</h4>${
               LIVE

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.dataset.theme = localStorage.getItem('offminer:theme') || 'light';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round history | OffMiner</title>
+<meta name="description" content="Every OffMiner round, deploy and OFFM holder, read live from Robinhood Chain mainnet events, with a Blockscout link for each transaction.">
+<meta name="theme-color" content="#f7f5f1">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/rounds.js"></script>
+</head>
+<body class="app">
+<a class="skip" href="#main">Skip to content</a>
+<site-nav></site-nav>
+
+<main id="main" class="wrap">
+  <header class="app-head">
+    <div>
+      <p class="kicker">On-chain record</p>
+      <h1>Every round, from the chain.</h1>
+      <p class="lede rec-lede">This page has no server and no database behind it. Your browser reads the OffMiner contract's events from Robinhood Chain mainnet, and every row links to its transaction on Blockscout.</p>
+    </div>
+  </header>
+
+  <p class="rec-status" data-rec-status><i class="proof-dot is-wait"></i><span>Reading Robinhood Chain&hellip;</span></p>
+
+  <dl class="rec-stats">
+    <div><dt>Rounds struck and settled</dt><dd data-stat="rounds">–</dd></div>
+    <div><dt>ETH deployed</dt><dd data-stat="eth">–</dd></div>
+    <div><dt>Unique miners</dt><dd data-stat="miners">–</dd></div>
+    <div><dt>OFFM minted</dt><dd data-stat="supply">–</dd></div>
+    <div><dt>OFFM holders</dt><dd data-stat="holders">–</dd></div>
+    <div><dt>OFFM staked in the Vault</dt><dd data-stat="staked">–</dd></div>
+  </dl>
+
+  <p class="rec-note"><span class="badge">team test round</span> marks a round where the only miner was the team wallet <a href="https://robinhoodchain.blockscout.com/address/0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63" target="_blank" rel="noopener"><code>0x3595…Ff63</code></a> (the deployer). The team played these rounds on mainnet with its own ETH to show strikes, fee splits, OFFM mints, claims and the Vault working; they are labelled, never counted as players. When other miners joined the same round it is marked <span class="badge">incl. team wallet</span> instead.</p>
+
+  <section class="history">
+    <div class="history-head">
+      <h2>Settled rounds</h2>
+      <a class="link-arrow" data-ev-link href="https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB?tab=logs" target="_blank" rel="noopener">All contract events on Blockscout</a>
+    </div>
+    <p class="rec-sub">A round settles in whichever transaction comes next: the keeper's <code>crank</code> or any miner's <code>deploy</code>. When nobody is on the struck tile, its ETH rolls into the next winning pot and its OFFM goes to the Mother Lode pool, as the contract's <code>_settle</code> does.</p>
+    <div class="table-wrap">
+      <table class="t">
+        <thead><tr><th>Round</th><th>Struck stock</th><th>Miners</th><th class="n">Deployed</th><th class="n">Paid to the tile</th><th class="n">OFFM to the tile</th><th>Extras</th><th>Settle tx</th></tr></thead>
+        <tbody data-rounds><tr><td colspan="8" class="empty">Reading the chain&hellip;</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="history">
+    <div class="history-head"><h2>Latest deploys</h2></div>
+    <div class="table-wrap">
+      <table class="t">
+        <thead><tr><th>Round</th><th>Miner</th><th class="n">Tiles</th><th class="n">ETH</th><th>Deploy tx</th></tr></thead>
+        <tbody data-deploys><tr><td colspan="5" class="empty">Reading the chain&hellip;</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="history">
+    <div class="history-head">
+      <h2>OFFM holders</h2>
+      <a class="link-arrow" href="https://robinhoodchain.blockscout.com/token/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA?tab=holders" target="_blank" rel="noopener">Holders on Blockscout</a>
+    </div>
+    <p class="rec-sub">Balances rebuilt from every OFFM <code>Transfer</code> event since the token was deployed. OFFM can only be minted by a settled round, so this list is everyone who mined, was paid by the Vault, or was sent OFFM.</p>
+    <div class="table-wrap">
+      <table class="t">
+        <thead><tr><th>Address</th><th class="n">OFFM</th><th class="n">Share of supply</th></tr></thead>
+        <tbody data-holders><tr><td colspan="3" class="empty">Reading the chain&hellip;</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="history">
+    <div class="history-head"><h2>Check it without this page</h2></div>
+    <div class="panel rec-cli">
+      <p>Every number above comes from public calls anyone can repeat with <a href="https://getfoundry.sh" target="_blank" rel="noopener">Foundry</a>'s <code>cast</code>:</p>
+<pre><code>RPC=https://rpc.mainnet.chain.robinhood.com
+MINER=0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB
+OFFM=0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA
+
+# rounds struck and settled, ETH deployed, OFFM mined
+cast call $MINER "minedRounds()(uint256)" --rpc-url $RPC
+cast call $MINER "totalEthDeployed()(uint256)" --rpc-url $RPC
+cast call $OFFM "totalSupply()(uint256)" --rpc-url $RPC
+
+# every settled round, with its struck tile, pot and OFFM reward
+cast logs --rpc-url $RPC --from-block 140897005 --address $MINER \
+  "RoundSettled(uint256 indexed,uint8,uint256,uint256,uint256,uint256,bool,address,bool,uint256)"
+
+# one round in full: tile totals, miners per tile, entropy and seed
+cast call $MINER "getRound(uint256)" 2 --rpc-url $RPC</code></pre>
+    </div>
+  </section>
+  <div style="height:96px"></div>
+</main>
+
+<site-footer></site-footer>
+</body>
+</html>

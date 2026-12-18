@@ -67,17 +67,35 @@ async function patiently(label, fn) {
   }
 }
 
-const transport = fallback(RPC_URLS.map((u) => http(u, { batch: { wait: 10 }, retryCount: 2, retryDelay: 1500, timeout: 15_000 })));
+// Drop endpoints this machine cannot reach (a blocked host fails on every call), so each request goes straight to a
+// working one instead of first spending its retries on a dead one. Rounds settle from a block hash that the chain only
+// keeps for 250 blocks, about 30 seconds on Robinhood Chain, so a slow crank means a round is retargeted, not settled.
+async function reachable(urls) {
+  const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_chainId', params: [] });
+  const ok = await Promise.all(urls.map(async (u) => {
+    try {
+      const r = await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body, signal: AbortSignal.timeout(8000) });
+      return r.ok && 'result' in (await r.json());
+    } catch {
+      return false;
+    }
+  }));
+  const live = urls.filter((_, i) => ok[i]);
+  for (const u of urls) if (!live.includes(u)) console.warn(`rpc ${u} is not reachable from here; skipping it`);
+  return live.length ? live : urls;
+}
+const URLS = await reachable(RPC_URLS);
+const transport = fallback(URLS.map((u) => http(u, { batch: { wait: 10 }, retryCount: 1, retryDelay: 400, timeout: 10_000 })));
 const pub = createPublicClient({ transport });
 const chainId = await patiently('chain id', () => pub.getChainId());
-const chain = { id: chainId, name: `chain-${chainId}`, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: RPC_URLS } } };
+const chain = { id: chainId, name: `chain-${chainId}`, nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: URLS } } };
 const account = privateKeyToAccount(KEY);
 const wallet = createWalletClient({ account, chain, transport });
 const read = (functionName, args) => pub.readContract({ address: MINER, abi: minerAbi, functionName, args });
 
 let balance = await patiently('balance', () => pub.getBalance({ address: account.address }));
 console.log(`keeper ${account.address} on chain ${chainId}, OffMiner ${MINER}`);
-console.log(`rpc ${RPC_URLS.join(' > ')}`);
+console.log(`rpc ${URLS.join(' > ')}`);
 console.log(`gas balance ${formatEther(balance)} ETH${CRANK_EMPTY ? ', cranking empty rounds too' : ', empty rounds wait for the next deploy'}`);
 
 let idleRound = null;

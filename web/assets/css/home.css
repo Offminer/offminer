@@ -263,3 +263,6 @@ html.opening .opening-veil::before { content: ''; position: absolute; inset: -30
   .proof-links { grid-column: 2; }
   .board-note { text-align: left; }
 }
+.proof-rounds h4 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.proof-all { font: 500 0.8rem/1.2 var(--sans); color: var(--accent); text-decoration: none; letter-spacing: 0; text-transform: none; }
+.proof-all:hover { text-decoration: underline; }
