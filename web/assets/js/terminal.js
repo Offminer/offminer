@@ -5,7 +5,7 @@ import { LIVE, NET, MINER, DEPLOYMENT, explorerTx } from './config.js';
 import { logs, read, short } from './chain.js';
 import { minerAbi } from './abi.js';
 import { STOCKS } from './stocks.js';
-import { cring, isUnlocked, soundOn } from './sound.js';
+import { tick, setSpin, blip, strikeJingle, soundOn, setSound, onSound, onUnlock, isUnlocked, unlockedBy } from './sound.js';
 
 const TEAM = '0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63'.toLowerCase();
 const STEP = 360 / STOCKS.length;
@@ -120,7 +120,8 @@ async function poll() {
     for (let id = st.settleCursor - 1n; id >= cursor; id--) {
       const [done] = await read('getRound', [id]);
       if (done.totalDeployed > 0n) {
-        land(Number(done.winningTile), id);
+        const kind = done.winningDeployed === 0n ? 'rollover' : done.motherlode ? 'lode' : done.luckyStrike ? 'lucky' : 'win';
+        land(Number(done.winningTile), id, kind);
         break;
       }
     }
@@ -161,16 +162,17 @@ const norm = (a) => ((a % 360) + 360) % 360;
 function settleAngle(tile) {
   angle = -tile * STEP;
 }
-function land(tile, id) {
+function land(tile, id, kind) {
   if (reduce) {
     angle = -tile * STEP;
     strike(tile);
     hold = { id, tile, until: performance.now() + 8000 };
+    strikeJingle(kind);
     return;
   }
   strike(-1);
   const extra = norm(-tile * STEP - angle);
-  landing = { from: angle, to: angle + 720 + extra, t0: performance.now(), dur: 4200, tile, id };
+  landing = { from: angle, to: angle + 720 + extra, t0: performance.now(), dur: 4200, tile, id, kind };
   c('status', `ROUND ${id} · STRIKING`);
 }
 
@@ -186,12 +188,31 @@ function phase(now) {
   return 'idle';
 }
 
+// Sound: a click each time a peg passes the pointer, a rush of air with the wheel's speed, a blip for each of the
+// round's last five seconds, and a jingle when the wheel stops that says what the round paid.
+let lastPeg = null;
+let lastTick = 0;
+let lastSec = null;
+function wheelSound(now, speed, ph) {
+  const peg = Math.floor((angle + STEP / 2) / STEP);
+  if (peg !== lastPeg) {
+    // While it lands every peg clicks, down to the last slow ones; otherwise only a fast wheel clicks.
+    if (lastPeg !== null && speed > (ph === 'landing' ? 1 : 25) && now - lastTick > 28) {
+      tick(ph === 'landing' ? Math.min(1, 0.45 + speed / 900) : 0.4);
+      lastTick = now;
+    }
+    lastPeg = peg;
+  }
+  setSpin(speed);
+}
+
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   const ph = phase(now);
   const t = nowChain();
+  const before = angle;
 
   if (ph === 'landing') {
     c('label', `ROUND ${landing.id}`);
@@ -204,8 +225,8 @@ function frame(now) {
     if (p >= 1) {
       strike(landing.tile);
       hold = { id: landing.id, tile: landing.tile, until: now + 9000 };
+      strikeJingle(landing.kind);
       landing = null;
-      if (soundOn() && isUnlocked()) cring(1);
     }
   } else {
     const want = reduce || ph === 'hold' ? 0 : ph === 'striking' || ph === 'closing' ? 240 : ph === 'open' ? 360 / Number(s.roundDuration || 60n) : 2.5;
@@ -213,6 +234,7 @@ function frame(now) {
     angle += vel * dt;
   }
   ring.setAttribute('transform', `rotate(${angle.toFixed(3)} 500 500)`);
+  if (dt > 0) wheelSound(now, Math.abs(angle - before) / dt, ph);
 
   // The clock ring and the centre read-out.
   let progress = 0;
@@ -222,6 +244,11 @@ function frame(now) {
     c('label', `ROUND ${cur.id}`);
     c('time', mmss(Number(cur.end) - t));
     c('status', cur.totalDeployed > 0n ? `OPEN · ${cur.miners} MINER${cur.miners === 1 ? '' : 'S'}` : 'OPEN · NO DEPLOYS YET');
+    const sec = Math.ceil(Number(cur.end) - t);
+    if (sec !== lastSec) {
+      if (lastSec !== null && sec < lastSec && sec >= 1 && sec <= 5 && cur.totalDeployed > 0n) blip(sec === 1);
+      lastSec = sec;
+    }
   } else if (ph === 'striking' || ph === 'closing') {
     progress = 1;
     c('label', `ROUND ${ph === 'closing' ? cur.id : s.settleCursor}`);
@@ -236,6 +263,7 @@ function frame(now) {
     c('time', '--:--');
     c('status', 'THE NEXT DEPLOY STARTS A 60 S ROUND');
   }
+  if (ph !== 'open') lastSec = null;
   if (ph !== 'landing') arc.setAttribute('stroke-dashoffset', (C * (1 - Math.max(0, Math.min(1, progress)))).toFixed(1));
   arc.classList.toggle('is-hot', ph === 'striking' || ph === 'closing' || (ph === 'open' && Number(cur.end) - t < 10));
   if (!document.hidden) requestAnimationFrame(frame);
@@ -246,6 +274,20 @@ document.addEventListener('visibilitychange', () => {
     requestAnimationFrame(frame);
   }
 });
+
+// ------------------------------------------------------------------ the sound button
+// Browsers play sound only after the visitor clicks, taps or presses a key on the page.
+const soundBtn = $('[data-sound]');
+if (soundBtn) {
+  const label = $('[data-sound-label]', soundBtn);
+  const paint = (on) => {
+    soundBtn.setAttribute('aria-pressed', String(on));
+    label.textContent = !on ? 'Sound off' : isUnlocked() ? 'Sound on' : 'Tap for sound';
+  };
+  onSound(paint);
+  onUnlock(() => paint(soundOn()));
+  soundBtn.addEventListener('click', (e) => setSound(unlockedBy() === e ? true : !soundOn()));
+}
 
 // ------------------------------------------------------------------ start
 async function loadOdds() {

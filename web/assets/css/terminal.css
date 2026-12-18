@@ -13,6 +13,11 @@
 }
 .term-top { display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; padding: 14px 22px; border-bottom: 1px solid var(--t-line); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t-dim); }
 .term-title { display: inline-flex; align-items: center; gap: 10px; color: var(--t-amber); font-weight: 600; letter-spacing: 0.14em; margin-right: auto; }
+.term-sound { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border: 1px solid var(--t-line); border-radius: 999px; background: transparent; color: var(--t-dim); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.term-sound:hover { border-color: var(--t-amber); color: var(--t-ink); }
+.term-sound svg { width: 14px; height: 14px; flex: none; }
+.term-sound[aria-pressed="true"] svg { color: var(--t-amber); }
+.term-sound[aria-pressed="true"] .i-off, .term-sound[aria-pressed="false"] .i-on { display: none; }
 .term-led { width: 8px; height: 8px; border-radius: 50%; background: #6b5d47; }
 .term-led.is-on { background: #3ad07f; box-shadow: 0 0 10px #3ad07f; animation: led 2.4s ease-in-out infinite; }
 @keyframes led { 50% { opacity: 0.45; } }
