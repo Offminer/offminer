@@ -5,6 +5,7 @@ import { LIVE, NET, MINER, BURNER } from './config.js';
 import { pub, read, readToken, wallet, onWallet, onRightChain, switchChain, write } from './chain.js';
 import { parseEther } from '../vendor/viem.js';
 import { erc20Abi } from './abi.js';
+import { readMineLink } from './minelink.js';
 
 const ZERO = '0x0000000000000000000000000000000000000000';
 const board = $('[data-board]');
@@ -14,6 +15,17 @@ const claimBtn = $('[data-claim]');
 const crankBtn = $('[data-crank]');
 
 const selected = new Set(JSON.parse(localStorage.getItem('offminer:sel') || '[]').filter((i) => i >= 0 && i < TILE_COUNT));
+
+// A signing link (/mine?tiles=NVDA,TSLA&eth=0.0001, from the MCP server, the bots or the agentic page) fills in the
+// tiles and the amount a tile. It replaces the saved selection, so the board shows only what the link names. Nothing
+// is sent: the visitor connects, checks and presses Deploy. What the link gets wrong is left out and said in a note.
+const fromLink = readMineLink(location.search);
+if (fromLink.tiles) {
+  selected.clear();
+  fromLink.tiles.forEach((i) => selected.add(i));
+  localStorage.setItem('offminer:sel', JSON.stringify([...selected]));
+}
+if (fromLink.eth) amountInput.value = fromLink.eth;
 const live = {
   state: null,
   round: null,
@@ -245,6 +257,30 @@ function banners() {
   }
   if (live.state?.paused) add('<span><b>Mining is paused.</b> Claims and the Vault still work.</span>');
   if (BURNER) add('<span><b>Local test account.</b> Transactions are signed in the page with an anvil key. Local only.</span>');
+  const note = linkNote();
+  if (note) add(note);
+}
+
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/// What a signing link filled in, and what it named that was left out.
+function linkNote() {
+  const L = fromLink;
+  if (L.tiles === null && L.eth === null && L.badEth === null) return '';
+  const parts = [];
+  if (L.tiles) {
+    const names = L.tiles.map((i) => STOCKS[i].t);
+    parts.push(names.length ? `${names.length} tile${names.length === 1 ? '' : 's'}: ${names.join(', ')}.` : 'No tiles selected.');
+  }
+  if (L.eth) parts.push(`${esc(L.eth)} ETH a tile.`);
+  if (L.unknown.length) parts.push(`Left out, not on the board: ${L.unknown.map(esc).join(', ')}.`);
+  if (L.badEth !== null) parts.push(`Left out: "${esc(L.badEth)}" is not an ETH amount, so the amount stays ${esc(amountInput.value)} ETH.`);
+  if (L.eth) {
+    const min = live.state ? live.state.minDeploy : parseEther('0.0001');
+    if (parseEther(L.eth) < min) parts.push(`That is below the minimum of ${fmt.eth(min, 6)} ETH a tile; raise it to deploy.`);
+  }
+  parts.push('Check it, then connect and press Deploy. Nothing is sent before you confirm in your wallet.');
+  return `<span data-link-note><b>Filled in from a link.</b> ${parts.join(' ')}</span>`;
 }
 
 // ------------------------------------------------------------------ data
@@ -273,12 +309,14 @@ async function fast() {
     const [r, totals, miners] = await read('getRound', [s.currentRoundId]);
     const needed = await read('crankNeeded');
     live.skew = Number(s.timestamp) * 1000 - Date.now();
+    const first = !live.state;
     live.state = s;
     live.round = r;
     live.totals = [...totals];
     live.miners = miners.map(Number);
     live.mine = wallet.address && onRightChain() ? [...(await read('getStakes', [s.currentRoundId, wallet.address]))] : Array(TILE_COUNT).fill(0n);
     if (live.error) (live.error = false), banners();
+    else if (first) banners();
 
     $('[data-round-id]').textContent = String(s.currentRoundId);
     $('[data-emission]').textContent = `${fmt.tok(s.emission)} OFFM`;
