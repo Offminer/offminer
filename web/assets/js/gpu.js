@@ -434,7 +434,7 @@ export function mountGpu({ canvas, pops, hero, calm, openingUntil = 0 }) {
     const vw = vh * camera.aspect;
     const wide = w >= 900 && w / h > 1.05;
     const cx = wide ? w * 0.7 : w * 0.5;
-    const cy = wide ? Math.min(h * 0.35, 400) : Math.max(122, Math.min(innerHeight, h) * 0.2);
+    const cy = wide ? Math.min(h * 0.35, 400) : Math.max(140, Math.min(innerHeight, h) * 0.225);
     const px = wide ? Math.min(w * 0.37, 660) : Math.min(w * 0.84, 440);
     scale = (px * vw) / w / 3.4;
     rig.position.set((cx / w * 2 - 1) * (vw / 2), (1 - (cy / h) * 2) * (vh / 2), 0);
