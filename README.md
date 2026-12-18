@@ -42,6 +42,9 @@ treasury, vein, dan menjeda deploy baru (claim dan unstake tetap jalan).
 | Owner dan treasury | `0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63` |
 
 Di-deploy di blok 140897005, tx `0xf82d597d732cb607c5975d7bd62273b169908e7010b812778199951ae14e1bed`.
+Source kedua kontrak terverifikasi di Sourcify (exact match):
+[OffMiner](https://repo.sourcify.dev/4663/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB),
+[OFFM](https://repo.sourcify.dev/4663/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA).
 Situs: https://offminer.com
 
 ## Jalankan lokal
@@ -54,7 +57,7 @@ npm install
 npm run build                       # ABI dari Foundry + bundle viem untuk browser
 anvil --block-time 1                # terminal 1
 bash tools/deploy-local.sh          # terminal 2: deploy ke anvil, tulis alamat ke web/assets/js/deployments.js
-NET=local KEEPER_KEY=<private key anvil mana pun> npm run keeper   # terminal 3
+NET=local KEEPER_KEY=<private key anvil mana pun> CRANK_EMPTY=1 npm run keeper   # terminal 3
 npm run serve                       # buka http://localhost:5173/?net=local&burner=1
 ```
 
@@ -100,12 +103,23 @@ npm run serve                       # buka http://localhost:5173/?net=local&burn
    node tools/set-deployment.js robinhood <alamat OffMiner> <alamat OFFM> <nomor blok>
    ```
 
-5. **Jalankan keeper** di server yang selalu hidup (VPS, Railway, Fly, dsb.) dengan wallet terpisah yang hanya berisi
-   ETH untuk gas. Satu crank rata-rata 67–131 ribu gas, sekali per menit: sekitar 0,002–0,004 ETH per hari. Keeper tidak punya hak khusus; siapa pun bisa menjalankannya, dan tombol "Crank" di papan juga
-   muncul kalau ronde macet.
+5. **Jalankan keeper.** Keeper memanggil `crank()` saat ronde yang berisi ETH habis waktunya, lalu sekali lagi untuk
+   menyelesaikannya (sekitar 67 ribu + 162 ribu gas, kurang dari 0,000005 ETH per ronde yang dimainkan). Ronde kosong
+   dibiarkan: deploy berikutnya menutupnya sendiri dan membuka ronde baru, jadi papan yang sepi tidak memakan gas.
+   Keeper tidak punya hak khusus; siapa pun bisa menjalankannya, dan tombol "Advance the round" di papan muncul kalau
+   ronde macet.
+
+   Di Mac ini, dengan keystore Foundry (password diketik di terminal; `caffeinate` menahan Mac agar tidak tidur):
 
    ```bash
-   RPC_URL=$RPC_URL KEEPER_KEY=0x... npm run keeper
+   caffeinate -i env KEEPER_ACCOUNT=offminer-deployer RPC_URL=https://robinhood.drpc.org npm run keeper
+   ```
+
+   Di server yang selalu hidup (VPS, Railway, Fly), pakai wallet terpisah yang hanya berisi ETH untuk gas, dan simpan
+   key-nya sebagai secret `KEEPER_KEY`:
+
+   ```bash
+   RPC_URL=https://robinhood.drpc.org KEEPER_KEY=0x... npm run keeper
    ```
 
 6. **Hosting situs.** Folder `web/` statis murni, tanpa build. Situs ini di-host di Vercel (`vercel.json` menunjuk ke

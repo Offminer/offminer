@@ -114,10 +114,11 @@ if (!LIVE) {
 } else {
   let endAt = 0; // local ms when the open round ends
   let skew = 0; // chain time minus local time, in ms
+  let idleFor = 0; // round length in s while an empty round waits for its first deploy, else 0
   let counted = false;
 
   const tick = () => {
-    const left = Math.max(0, Math.round((endAt - Date.now() - skew) / 1000));
+    const left = idleFor || Math.max(0, Math.round((endAt - Date.now() - skew) / 1000));
     timerEl.textContent = endAt ? `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}` : '--:--';
   };
   setInterval(tick, 250);
@@ -128,7 +129,9 @@ if (!LIVE) {
       skew = Number(s.timestamp) * 1000 - Date.now();
       const [round] = await read('getRound', [s.currentRoundId]);
       endAt = Number(round.end) * 1000;
-      labelEl.textContent = `Round ${s.currentRoundId}`;
+      const idle = round.totalDeployed === 0n && s.settleCursor >= s.currentRoundId && Date.now() + skew >= endAt;
+      idleFor = idle ? Number(s.roundDuration) : 0;
+      labelEl.textContent = idle ? `Round ${s.currentRoundId} · waiting for miners` : `Round ${s.currentRoundId}`;
       $('[data-rc-deployed]').textContent = `${fmt.eth(round.totalDeployed)} ETH`;
       $('[data-rc-lode]').textContent = `${fmt.tok(s.motherlodePool)} OFFM`;
       $('[data-min-deploy]').textContent = `From ${fmt.eth(s.minDeploy)} ETH a tile`;

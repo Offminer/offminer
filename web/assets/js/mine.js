@@ -143,7 +143,7 @@ function paintDeploy() {
   else if (amt < min) (label = `Minimum ${fmt.eth(min, 6)} ETH a tile`), (disabled = true);
   else {
     const ended = live.round && Date.now() + live.skew >= Number(live.round.end) * 1000;
-    label = `Deploy ${fmt.eth(amt * BigInt(n), 6)} ETH${ended ? ' into the next round' : ''}`;
+    label = `Deploy ${fmt.eth(amt * BigInt(n), 6)} ETH${live.idle ? ' and start the round' : ended ? ' into the next round' : ''}`;
   }
   if (deployBtn.getAttribute('aria-busy') !== 'true') {
     deployBtn.textContent = label;
@@ -186,6 +186,14 @@ function idle(btn) {
 function paintTimer() {
   const r = live.round;
   if (!r) return;
+  if (live.idle) {
+    const d = Number(live.state.roundDuration);
+    $('[data-timer]').innerHTML = `${String(Math.floor(d / 60)).padStart(2, '0')}:${String(d % 60).padStart(2, '0')}<small>starts with the first deploy</small>`;
+    $('[data-progress]').style.width = '0%';
+    $('[data-phase]').textContent = 'Waiting for miners';
+    board.classList.remove('closed');
+    return;
+  }
   const now = Date.now() + live.skew;
   const start = Number(r.start) * 1000;
   const end = Number(r.end) * 1000;
@@ -285,8 +293,10 @@ async function fast() {
 
     // After a round closes, the next block decides it. If nobody deploys, claims or runs a keeper,
     // anyone can push it along.
-    live.crankNeededSince = needed ? live.crankNeededSince || Date.now() : 0;
-    crankBtn.hidden = !(needed && Date.now() - live.crankNeededSince > 5000);
+    // An empty round that has run out stays open until the next deploy closes it; there is nothing to push along.
+    live.idle = needed && s.settleCursor >= s.currentRoundId && r.totalDeployed === 0n && Date.now() + live.skew >= Number(r.end) * 1000;
+    live.crankNeededSince = needed && !live.idle ? live.crankNeededSince || Date.now() : 0;
+    crankBtn.hidden = !(live.crankNeededSince && Date.now() - live.crankNeededSince > 5000);
 
     if (live.lastCursor !== null && s.settleCursor > live.lastCursor) announce(live.lastCursor, s.settleCursor);
     live.lastCursor = s.settleCursor;
