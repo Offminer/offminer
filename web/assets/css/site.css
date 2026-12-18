@@ -182,7 +182,7 @@ site-nav.scrolled .nav, site-nav.open .nav, body:not(.home) .nav { background: r
 .nav-menu-extra { display: none; }
 .nav-burger { display: none; }
 
-/* $OFFMINER: a polished gold plate with a slow glint across it */
+/* $OFFM: a polished gold plate with a slow glint across it */
 .gold-plate { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; height: 32px; padding: 0 13px; border-radius: 8px; white-space: nowrap; text-decoration: none;
   font: expanded 820 0.76rem/1 var(--display); letter-spacing: 0.07em; color: #3a2402; text-shadow: 0 1px 0 rgba(255, 244, 200, 0.7);
   background: linear-gradient(135deg, #8d5c12 0%, #d6a033 17%, #fbe9a6 33%, #e7b746 49%, #ad761a 65%, #f3d27c 82%, #9a6713 100%);

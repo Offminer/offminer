@@ -32,11 +32,17 @@
   transition: border-color 0.2s, box-shadow 0.25s, transform 0.25s var(--ease), background 0.4s; }
 .tile:hover { border-color: rgba(var(--glow), 0.55); transform: translateY(-1px); }
 .tile[aria-pressed="true"] { border-color: var(--btc); box-shadow: 0 0 0 2px var(--btc) inset, 0 8px 24px -10px rgba(var(--glow), 0.7); }
-.tile-head { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; padding-right: 18px; }
+.tile-head { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; padding-right: 26px; }
+.tile { container-type: inline-size; }
+/* A narrow tile stacks the logo over the ticker, so the ticker never runs into the check circle or gets cut short. */
+@container (max-width: 150px) {
+  .tile-head { flex-direction: column; align-items: flex-start; gap: 6px; padding-right: 0; }
+  .tile-head > span:last-child { width: 100%; }
+}
 .tile-head > span:last-child { min-width: 0; }
 .tile-logo { width: 32px; height: 32px; border-radius: 9px; overflow: hidden; flex: none; background: var(--panel-2); box-shadow: 0 0 0 1px rgba(var(--hair), 0.06); }
 .tile-logo img { width: 100%; height: 100%; object-fit: cover; }
-.tile-t { display: block; font: 600 0.86rem/1.1 var(--sans); color: var(--text); letter-spacing: -0.01em; }
+.tile-t { display: block; font: 600 0.86rem/1.1 var(--sans); color: var(--text); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .tile-n { display: block; font-size: 0.7rem; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .tile-eth { margin-top: auto; padding-top: 10px; font: 500 0.92rem/1.1 var(--mono); color: var(--text); }
 .tile-eth small { font-size: 0.7rem; color: var(--faint); margin-left: 3px; }
@@ -56,9 +62,14 @@
   .tile { min-height: 92px; padding: 8px; border-radius: 11px; }
   .tile-n, .tile-meta .tile-miners { display: none; }
   .tile-logo { width: 26px; height: 26px; }
-  .tile-head { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .tile-head { flex-direction: column; align-items: flex-start; gap: 5px; padding-right: 0; }
+  .tile-head > span:last-child { width: 100%; }
   .tile-vein { display: none; }
   .tile-check { width: 14px; height: 14px; top: 7px; right: 7px; }
+}
+@media (max-width: 520px) {
+  .board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tile-t { font-size: 0.8rem; }
 }
 
 /* ------------------------------------------------------------------ side panels */

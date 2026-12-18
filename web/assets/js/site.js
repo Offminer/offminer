@@ -44,7 +44,7 @@ function socials(cls) {
     : `<span class="${cls} is-soon" role="link" aria-disabled="true" title="X account coming soon">${X_ICON}<span>X</span></span>`;
   return `<a class="${cls}" href="${GITHUB_URL}"${ext(GITHUB_URL)} aria-label="OffMiner on GitHub">${GITHUB_ICON}<span>GitHub</span></a>${x}`;
 }
-const plate = () => `<a class="gold-plate" href="${TOKEN_HREF}"${ext(TOKEN_HREF)} title="OFFM token"><span>$OFFMINER</span></a>`;
+const plate = () => `<a class="gold-plate" href="${TOKEN_HREF}"${ext(TOKEN_HREF)} title="OFFM, the OffMiner token, on Blockscout"><span>$OFFM</span></a>`;
 
 const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const link = (href, label) => `<a href="${href}"${here === href ? ' aria-current="page"' : ''}>${label}</a>`;
