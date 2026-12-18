@@ -37,8 +37,8 @@ const GITHUB_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="cur
 const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.25 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z"/></svg>';
 // $OFFM trading. Fill both in when the market opens: the contract address people buy, and where they buy it.
 // While they are empty the site shows no buy button and no CA bar.
-export const TOKEN_CA = '';
-export const BUY_URL = '';
+export const TOKEN_CA = '0x75657904269c52228bd99941fb00d159aac241e7';
+export const BUY_URL = 'https://ponsfamily.com/launchpad/0x75657904269c52228bd99941fb00d159aac241e7';
 const TOKEN_HREF = BUY_URL || (LIVE && DEPLOYMENT.offm && NET.explorer ? `${NET.explorer}/token/${DEPLOYMENT.offm}` : '/vault');
 const ext = (href) => (/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : '');
 
