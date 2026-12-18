@@ -98,7 +98,7 @@ If the winning tile was empty, the winners' 70% also goes to the Mother Lode.
 
 ## Lucky Strike, Mother Lode, Stock Veins
 
-- **Lucky Strike**, 1 round in 4: the winning tile's whole OFFM share goes to a single miner on that tile, picked at
+- **Lucky Strike**, 1 paying round in 4: the winning tile's whole OFFM share goes to a single miner on that tile, picked at
   random and weighted by stake. The ETH pot is still split pro-rata.
 - **Mother Lode**, 1 paying round in 625: the entire Mother Lode pool pays out to the winning tile's miners, pro-rata.
 - **Stock Veins**: the owner can attach a stock token to a tile. While the contract holds a reserve of that token,

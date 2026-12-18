@@ -26,7 +26,7 @@ const MAX_SPIN = 24; // rad/s
 const LABELS = [
   ['50 OFFM / round'],
   ['+OFFM'],
-  ['LUCKY STRIKE', '1 in 4 rounds'],
+  ['LUCKY STRIKE', '1 in 4 paying rounds'],
   ['+OFFM'],
   ['HALVING', 'every 210,000 rounds'],
   ['50 OFFM / round'],

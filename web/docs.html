@@ -77,8 +77,8 @@
           <tr><td>To winners</td><td>90% of the round's ETH, plus any rollover</td></tr>
           <tr><td>OFFM per round</td><td>50, halving every 210,000 mined rounds</td></tr>
           <tr><td>OFFM split</td><td>70% winning tile · 20% Mother Lode · 10% Vault</td></tr>
-          <tr><td>Lucky Strike</td><td>1 round in 4</td></tr>
-          <tr><td>Mother Lode</td><td>1 round in 625</td></tr>
+          <tr><td>Lucky Strike</td><td>1 paying round in 4</td></tr>
+          <tr><td>Mother Lode</td><td>1 paying round in 625</td></tr>
           <tr><td>OFFM cap</td><td>21,000,000, enforced in the token</td></tr>
         </tbody>
       </table>
@@ -97,8 +97,8 @@
       <p>OFFM is minted only when a round that had miners is settled: 50 OFFM per round at first, halving every 210,000 such rounds, for a hard cap of 21 million. There is no premine, no team allocation and no other mint path. Anyone can burn their own OFFM; the treasury uses this for buybacks.</p>
 
       <h2 id="lode">Lucky Strike and Mother Lode</h2>
-      <p><b>Lucky Strike</b> happens in one round in four. Instead of splitting the winners' OFFM, one miner on the winning tile receives all of it. The pick is weighted: a miner with 30% of the ETH on that tile has a 30% chance. ETH is still split pro-rata.</p>
-      <p><b>Mother Lode</b> happens in one round in 625. 20% of every round's OFFM, plus the OFFM of rounds nobody won, builds up in the Mother Lode pool. When it hits, the whole pool is paid to the winning tile, pro-rata.</p>
+      <p><b>Lucky Strike</b> happens in one paying round in four (a round whose winning tile has miners). Instead of splitting the winners' OFFM, one miner on the winning tile receives all of it. The pick is weighted: a miner with 30% of the ETH on that tile has a 30% chance. ETH is still split pro-rata.</p>
+      <p><b>Mother Lode</b> happens in one paying round in 625. 20% of every round's OFFM, plus the OFFM of rounds nobody won, builds up in the Mother Lode pool. When it hits, the whole pool is paid to the winning tile, pro-rata.</p>
 
       <h2 id="veins">Stock Veins</h2>
       <p>The owner can attach a Robinhood stock token to a tile and fund it by sending tokens to the contract. Each time a funded tile strikes, its miners split a fixed drop of that stock, pro-rata. Drops come only out of tokens the contract actually holds and that are not already owed; when the reserve runs out, the vein stops dropping. A tile with a funded vein carries a <span class="badge">VEIN</span> mark on the board.</p>
