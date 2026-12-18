@@ -33,7 +33,16 @@ treasury, vein, dan menjeda deploy baru (claim dan unstake tetap jalan).
 - End-to-end di anvil lokal (dengan ArbSys tiruan di 0x64) lewat browser: deploy, strike, claim, rollover,
   stake/claim Vault, Stock Vein + withdraw token saham.
 - Mainnet Robinhood Chain: chain id, `arbBlockNumber` dan `arbBlockHash` di 0x64 dicek langsung dari RPC.
-  **Kontraknya belum di-deploy ke mainnet** — itu butuh wallet dan ETH Anda.
+## Live di Robinhood Chain mainnet
+
+| | Alamat |
+| --- | --- |
+| OffMiner | [`0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB`](https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB) |
+| OFFM | [`0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA`](https://robinhoodchain.blockscout.com/address/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA) |
+| Owner dan treasury | `0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63` |
+
+Di-deploy di blok 140897005, tx `0xf82d597d732cb607c5975d7bd62273b169908e7010b812778199951ae14e1bed`.
+Situs: https://offminer.com
 
 ## Jalankan lokal
 
