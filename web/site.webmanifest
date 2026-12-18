@@ -1,0 +1,26 @@
+{
+  "name": "OffMiner",
+  "short_name": "OffMiner",
+  "description": "Mine US stocks on Robinhood Chain.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0e0905",
+  "theme_color": "#FB6803",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

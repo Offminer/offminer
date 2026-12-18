@@ -1,0 +1,36 @@
+// The 30 tiles of the board, in contract order: tile i in the contract is STOCKS[i].
+// Logos are the companies' trademarks, shown to identify each stock. OffMiner is not affiliated with them.
+export const STOCKS = [
+  { t: 'AAPL', n: 'Apple' },
+  { t: 'MSFT', n: 'Microsoft' },
+  { t: 'NVDA', n: 'NVIDIA' },
+  { t: 'GOOGL', n: 'Alphabet' },
+  { t: 'AMZN', n: 'Amazon' },
+  { t: 'META', n: 'Meta' },
+  { t: 'TSLA', n: 'Tesla' },
+  { t: 'AVGO', n: 'Broadcom' },
+  { t: 'NFLX', n: 'Netflix' },
+  { t: 'AMD', n: 'AMD' },
+  { t: 'PLTR', n: 'Palantir' },
+  { t: 'COIN', n: 'Coinbase' },
+  { t: 'HOOD', n: 'Robinhood', logo: 'HOOD.png' },
+  { t: 'MSTR', n: 'Strategy' },
+  { t: 'JPM', n: 'JPMorgan' },
+  { t: 'V', n: 'Visa' },
+  { t: 'MA', n: 'Mastercard' },
+  { t: 'ORCL', n: 'Oracle' },
+  { t: 'CRM', n: 'Salesforce' },
+  { t: 'COST', n: 'Costco' },
+  { t: 'WMT', n: 'Walmart' },
+  { t: 'DIS', n: 'Disney' },
+  { t: 'UBER', n: 'Uber' },
+  { t: 'INTC', n: 'Intel' },
+  { t: 'KO', n: 'Coca-Cola' },
+  { t: 'NKE', n: 'Nike' },
+  { t: 'MCD', n: "McDonald's" },
+  { t: 'ADBE', n: 'Adobe' },
+  { t: 'PYPL', n: 'PayPal' },
+  { t: 'BA', n: 'Boeing' },
+].map((s, i) => ({ ...s, i, logo: `/assets/logos/${s.logo || `${s.t}.svg`}` }));
+
+export const TILE_COUNT = STOCKS.length;

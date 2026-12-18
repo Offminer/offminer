@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.dataset.theme = localStorage.getItem('offminer:theme') || 'light';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OffMiner | Mine US stocks on Robinhood Chain</title>
+<meta name="description" content="Thirty US stocks on one board. Deploy ETH on the ones you believe in. Every minute one stock strikes: its miners split the round and mine fresh OFFM. On Robinhood Chain.">
+<link rel="canonical" href="https://offminer.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OffMiner">
+<meta property="og:url" content="https://offminer.com/">
+<meta property="og:title" content="OffMiner | Mine US stocks on Robinhood Chain">
+<meta property="og:description" content="Thirty US stocks on one board. Every minute one stock strikes, and its miners split the round.">
+<meta property="og:image" content="https://offminer.com/assets/film/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e0803">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/assets/film/hero.webp" imagesrcset="/assets/film/hero-960.webp 960w, /assets/film/hero.webp 1672w" imagesizes="100vw" fetchpriority="high">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/home.css">
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/home.js"></script>
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
+<site-nav></site-nav>
+
+<main id="main">
+<section class="open film-shot on-film">
+  <div class="film-media" aria-hidden="true">
+    <div class="hero-frame" data-parallax>
+      <img src="/assets/film/hero.webp" srcset="/assets/film/hero-960.webp 960w, /assets/film/hero.webp 1672w" sizes="100vw" alt="" width="1672" height="941" fetchpriority="high">
+    </div>
+    <canvas class="dust" data-dust></canvas>
+  </div>
+  <div class="open-shade" aria-hidden="true"></div>
+  <div class="wrap open-inner">
+    <div class="open-copy">
+      <p class="open-chain intro" style="--d:0"><span class="dot" aria-hidden="true"></span>Built for Robinhood Chain</p>
+      <h1 class="intro" style="--d:1">Mine US stocks <span class="btc">on-chain.</span></h1>
+      <p class="open-lede intro" style="--d:2">Thirty stocks on one board. Deploy ETH on the ones you believe in. Every minute, one stock strikes: its miners split the round and mine fresh OFFM, on a Bitcoin-style halving schedule.</p>
+      <div class="open-cta intro" style="--d:3">
+        <a class="btn btn-primary btn-lg" href="/mine">Start mining</a>
+        <a class="btn btn-ghost btn-lg" href="#how">How it works</a>
+      </div>
+    </div>
+    <a class="round-card intro" style="--d:4" href="/mine" data-round-card>
+      <div class="round-card-top"><span class="live-dot" data-rc-label>Round</span><span data-rc-net>Robinhood Chain</span></div>
+      <div class="round-card-timer" data-rc-timer>--:--</div>
+      <div class="round-card-row"><span class="muted">Deployed this round</span><b data-rc-deployed>–</b></div>
+      <div class="round-card-row"><span class="muted">Mother Lode</span><b data-rc-lode>–</b></div>
+      <div class="round-card-strike" data-rc-strike><span>Last strike will show here</span></div>
+    </a>
+  </div>
+  <div class="open-scroll" aria-hidden="true"><span></span></div>
+</section>
+
+<section class="tickers on-film" aria-labelledby="tickers-label">
+  <div class="wrap tickers-row">
+    <p class="tickers-label" id="tickers-label">On the board</p>
+    <div class="tickers-track"><ul class="tickers-list" data-tickers></ul></div>
+  </div>
+</section>
+
+<section class="sec pulse" id="live">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Live, on-chain.</h2>
+      <p class="lede">Every number here is read straight from the OffMiner contract on Robinhood Chain. <span class="pulse-state" data-pulse-state hidden><i aria-hidden="true"></i><span></span></span></p>
+    </div>
+    <dl class="pulse-grid reveal" style="--i:1" aria-live="polite">
+      <div><dt>Rounds mined</dt><dd data-pulse="rounds">–</dd></div>
+      <div><dt>ETH deployed</dt><dd data-pulse="eth">–</dd></div>
+      <div><dt>OFFM mined</dt><dd data-pulse="offm">–</dd></div>
+      <div><dt>Mother Lode now</dt><dd data-pulse="lode">–</dd></div>
+    </dl>
+    <p class="pulse-links reveal" style="--i:2">
+      <a class="btn btn-primary" href="/mine">Open the board</a>
+      <a class="link" href="/docs#contracts" data-contract-link>See the contracts</a>
+    </p>
+  </div>
+</section>
+
+<section class="sec" id="board">
+  <div class="wrap board-seg">
+    <div class="sec-head reveal">
+      <p class="kicker">The board</p>
+      <h2>Thirty stocks. One strikes every minute.</h2>
+      <p class="lede">Pick as many tiles as you like and put the same amount of ETH behind each. When the round closes, the next Robinhood Chain block decides which stock strikes. Nobody holds a key that could choose it.</p>
+      <p><a class="btn btn-ghost" href="/mine">Pick your stocks</a></p>
+    </div>
+    <a class="mini-board reveal" style="--i:1" href="/mine" aria-label="Open the mining board" data-mini-board></a>
+  </div>
+</section>
+
+<section class="sec products" id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="kicker">How it works</p>
+      <h2>Everything you can mine.</h2>
+      <p class="lede">One contract, six parts. All of it on Robinhood Chain, all of it readable by anyone.</p>
+    </div>
+    <div class="product-grid">
+      <a class="product reveal" href="/mine" style="--i:0">
+        <div class="product-img"><img src="/assets/products/deploy.jpg" alt="An orange glass coin passing through a slot in a frosted glass panel." loading="lazy" width="1200" height="800" onerror="this.remove()"></div>
+        <div class="product-copy">
+          <p class="product-tag">Deploy</p>
+          <h3>Pick your stocks</h3>
+          <p>Choose any of the 30 tiles and deploy ETH on each. Spread wide for safer odds or go deep on one name.</p>
+          <p class="product-num" data-min-deploy>From 0.0001 ETH a tile</p>
+        </div>
+      </a>
+      <a class="product reveal" href="/docs#fair" style="--i:1">
+        <div class="product-img"><img src="/assets/products/board.jpg" alt="A grid of frosted glass cubes with one glowing orange." loading="lazy" width="1200" height="800" onerror="this.remove()"></div>
+        <div class="product-copy">
+          <p class="product-tag">The strike</p>
+          <h3>One stock wins the round</h3>
+          <p>The winning tile's miners split every ETH deployed that round, pro-rata, less a 10% protocol fee. If nobody picked it, the pot rolls over.</p>
+          <p class="product-num">90% of the round to the winners</p>
+        </div>
+      </a>
+      <a class="product reveal" href="/docs#emission" style="--i:2">
+        <div class="product-img"><img src="/assets/products/halving.jpg" alt="A frosted glass cylinder sliced in half with orange light between the halves." loading="lazy" width="1200" height="800" onerror="this.remove()"></div>
+        <div class="product-copy">
+          <p class="product-tag">OFFM</p>
+          <h3>Halving, like the original</h3>
+          <p>Each mined round mints 50 OFFM. The reward halves every 210,000 rounds and stops at 21 million. No premine, no team mint.</p>
+          <p class="product-num" data-emission>50 OFFM a round</p>
+        </div>
+      </a>
+      <a class="product reveal" href="/docs#lode" style="--i:0">
+        <div class="product-img"><img src="/assets/products/motherlode.jpg" alt="A frosted glass jar half full of glowing orange nuggets." loading="lazy" width="1200" height="800" onerror="this.remove()"></div>
+        <div class="product-copy">
+          <p class="product-tag">Lucky Strike · Mother Lode</p>
+          <h3>Two ways to hit big</h3>
+          <p>One round in four, a single miner on the winning tile takes the whole OFFM reward. One in 625, the Mother Lode jackpot pays out.</p>
+          <p class="product-num" data-lode-card>Jackpot grows every round</p>
+        </div>
+      </a>
+      <a class="product reveal" href="/docs#veins" style="--i:1">
+        <div class="product-img"><img src="/assets/products/veins.jpg" alt="A frosted glass block with orange veins running through it." loading="lazy" width="1200" height="800" onerror="this.remove()"></div>
+        <div class="product-copy">
+          <p class="product-tag">Stock Veins</p>
+          <h3>Strike real stock tokens</h3>
+          <p>A tile can carry a reserve of its Robinhood stock token. When a funded tile strikes, its miners split a drop of that stock.</p>
+          <p class="product-num">Paid from reserves held on-chain</p>
+        </div>
+      </a>
+      <a class="product reveal" href="/vault" style="--i:2">
+        <div class="product-img"><img src="/assets/products/vault.jpg" alt="A frosted glass cube with a glowing orange core." loading="lazy" width="1200" height="800" onerror="this.remove()"></div>
+        <div class="product-copy">
+          <p class="product-tag">Vault</p>
+          <h3>Stake OFFM, earn ETH</h3>
+          <p>Stakers share half of every protocol fee in ETH and 10% of all OFFM mined. Stake and unstake any time.</p>
+          <p class="product-num">Real yield, no lock-up</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec watch" id="why">
+  <div class="wrap watch-grid">
+    <div class="watch-copy">
+      <p class="kicker reveal">Why OffMiner</p>
+      <h2 class="reveal">Bitcoin's rules. Wall Street's board.</h2>
+      <p class="lede reveal" style="--i:1">The schedule you already trust, played on the stocks you already follow. Your ETH never leaves the contract except to the round's winners, and you can claim whenever you like.</p>
+    </div>
+    <div class="ledger reveal" style="--i:1" role="table" aria-label="Bitcoin compared with OffMiner">
+      <div class="ledger-row ledger-head" role="row"><span role="columnheader">What</span><span role="columnheader">Bitcoin</span><span role="columnheader">OffMiner</span></div>
+      <div class="ledger-row" role="row"><b role="cell">The work</b><span role="cell">Hash power</span><span role="cell">ETH deployed on US stocks</span></div>
+      <div class="ledger-row" role="row"><b role="cell">A block</b><span role="cell">About 10 minutes</span><span role="cell">A 60-second round</span></div>
+      <div class="ledger-row" role="row"><b role="cell">The reward</b><span role="cell">50, halving every 210,000 blocks</span><span role="cell">50 OFFM, halving every 210,000 rounds</span></div>
+      <div class="ledger-row" role="row"><b role="cell">The cap</b><span role="cell">21 million</span><span role="cell">21 million, enforced in the token</span></div>
+      <div class="ledger-row" role="row"><b role="cell">Who decides</b><span role="cell">The first valid hash</span><span role="cell">The next block hash, after the round closes</span></div>
+      <div class="ledger-row" role="row"><b role="cell">Custody</b><span role="cell">Your keys</span><span role="cell">Your wallet, claim any time</span></div>
+      <p class="ledger-note">The winning tile comes from the hash of a Robinhood Chain block produced after deploys close, mixed with every deploy in the round. Read the details in <a class="link" href="/docs#fair">Fairness</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="splits">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="kicker">Where every round goes</p>
+      <h2>Two flows, fully on-chain.</h2>
+    </div>
+    <div class="splits">
+      <div class="split reveal">
+        <div class="split-head"><h3>The ETH you deploy</h3><span>per round</span></div>
+        <div class="split-bar" role="img" aria-label="90% to the winning tile, 5% to the Vault, 5% to the treasury">
+          <div class="s1" style="flex:90"><b>90%</b>to the winning tile's miners</div>
+          <div class="s2" style="flex:5"><b>5%</b></div>
+          <div class="s3" style="flex:5"><b>5%</b></div>
+        </div>
+        <p class="split-legend"><span><i style="background:var(--btc)"></i>Winning tile, pro-rata</span><span><i style="background:rgba(247,147,26,.35)"></i>Vault stakers</span><span><i style="background:rgba(247,147,26,.14)"></i>Treasury, for buybacks and development</span></p>
+      </div>
+      <div class="split reveal" style="--i:1">
+        <div class="split-head"><h3>The OFFM each round mines</h3><span data-emission-inline>50 OFFM now</span></div>
+        <div class="split-bar" role="img" aria-label="70% to winners, 20% to the Mother Lode, 10% to the Vault">
+          <div class="s1" style="flex:70"><b>70%</b>to the winning tile</div>
+          <div class="s2" style="flex:20"><b>20%</b>Mother Lode</div>
+          <div class="s3" style="flex:10"><b>10%</b></div>
+        </div>
+        <p class="split-legend"><span><i style="background:var(--btc)"></i>Winners, or one Lucky Strike miner</span><span><i style="background:rgba(247,147,26,.35)"></i>Mother Lode jackpot</span><span><i style="background:rgba(247,147,26,.14)"></i>Vault stakers</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec start" id="start">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Two ways in.</h2>
+      <p class="lede">Mine from the board in your browser, or call the contract from your own code. Neither asks you to sign up.</p>
+    </div>
+    <div class="doors">
+      <article class="door reveal">
+        <p class="door-for">For miners</p>
+        <h3>The board</h3>
+        <p>Connect a wallet on Robinhood Chain, pick your stocks, deploy. Wins wait in your account until you claim them.</p>
+        <div class="door-links"><a class="btn btn-primary" href="/mine">Start mining</a><a class="link" href="/vault">Stake in the Vault</a></div>
+      </article>
+      <article class="door reveal" style="--i:1">
+        <p class="door-for">For builders and bots</p>
+        <h3>One call to mine</h3>
+<pre class="code"><span class="c">// bit i of the mask = tile i (0 = AAPL … 29 = BA)</span>
+<span class="k">deploy</span>(tileMask, amountPerTile) <span class="c">payable</span>
+<span class="k">claim</span>(roundIds)
+<span class="k">crank</span>()  <span class="c">// anyone can advance the rounds</span></pre>
+        <div class="door-links"><a class="btn btn-ghost" href="/docs#contracts">Read the docs</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+
+<site-footer cta></site-footer>
+</body>
+</html>

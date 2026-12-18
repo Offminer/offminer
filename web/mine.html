@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.dataset.theme = localStorage.getItem('offminer:theme') || 'light';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mine | OffMiner</title>
+<meta name="description" content="The OffMiner board: 30 US stocks, one strike a minute, on Robinhood Chain.">
+<meta name="theme-color" content="#f7f5f1">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/mine.js"></script>
+</head>
+<body class="app">
+<a class="skip" href="#main">Skip to content</a>
+<site-nav></site-nav>
+
+<main id="main" class="wrap">
+  <header class="app-head">
+    <div>
+      <p class="kicker">Round <span data-round-id>–</span></p>
+      <h1>Pick your stocks.</h1>
+    </div>
+    <dl class="head-stats">
+      <div><dt>Mined per round</dt><dd data-emission>–</dd></div>
+      <div><dt>Mother Lode</dt><dd data-lode>–</dd></div>
+      <div><dt>Rollover pot</dt><dd data-rollover>–</dd></div>
+    </dl>
+  </header>
+
+  <div class="banner-slot" data-banners></div>
+
+  <div class="mine-grid">
+    <section class="panel board-panel" aria-label="The board">
+      <div class="board-tools">
+        <button class="chip" data-pick="all">Select all</button>
+        <button class="chip" data-pick="random">Random 5</button>
+        <button class="chip" data-pick="hot">Hottest 3</button>
+        <button class="chip" data-pick="cold">Coldest 3</button>
+        <button class="chip" data-pick="clear">Clear</button>
+        <span class="spacer"></span>
+        <span class="board-legend"><span><i style="background:var(--btc)"></i>Selected</span><span><i style="background:rgba(247,147,26,.3)"></i>ETH on tile</span></span>
+      </div>
+      <div class="board" data-board role="group" aria-label="30 US stocks"></div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="round-title">
+        <div class="panel-title"><h2 id="round-title">This round</h2><span class="badge" data-phase>Loading</span></div>
+        <div class="timer" data-timer>--:--</div>
+        <div class="progress" aria-hidden="true"><i data-progress></i></div>
+        <div class="rows">
+          <div class="row"><span>Deployed</span><b data-total>–</b></div>
+          <div class="row"><span>Miners</span><b data-miners>–</b></div>
+          <div class="row"><span>Your stake</span><b data-mystake>–</b></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" data-crank hidden>Advance the round</button>
+      </section>
+
+      <section class="panel" aria-labelledby="deploy-title">
+        <div class="panel-title"><h2 id="deploy-title">Deploy</h2><span class="note" data-balance></span></div>
+        <div class="field">
+          <label for="amount">ETH per tile</label>
+          <div class="input"><input id="amount" inputmode="decimal" autocomplete="off" value="0.001" data-amount><span>ETH</span></div>
+        </div>
+        <div class="chips" data-presets>
+          <button class="chip" data-v="0.0005">0.0005</button>
+          <button class="chip" data-v="0.001">0.001</button>
+          <button class="chip" data-v="0.005">0.005</button>
+          <button class="chip" data-v="0.01">0.01</button>
+          <button class="chip" data-v="0.05">0.05</button>
+        </div>
+        <div class="rows">
+          <div class="row"><span>Tiles selected</span><b data-count>0</b></div>
+          <div class="row"><span>If one of them strikes</span><b data-odds>–</b></div>
+          <div class="row row-total"><span>Total</span><b data-sum>0 ETH</b></div>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" data-deploy>Connect to mine</button>
+        <p class="note">Minimum <span data-min>0.0001</span> ETH a tile. The 10% fee comes only out of each round's pot.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="rewards-title">
+        <div class="panel-title"><h2 id="rewards-title">Your rewards</h2><span class="note" data-rounds-n></span></div>
+        <div class="rows">
+          <div class="row"><span>ETH to claim</span><b data-claim-eth>–</b></div>
+          <div class="row"><span>OFFM to claim</span><b data-claim-offm>–</b></div>
+          <div class="row"><span>OFFM in wallet</span><b data-offm-bal>–</b></div>
+        </div>
+        <button class="btn btn-ink btn-block" data-claim disabled>Claim</button>
+        <div class="credits" data-credits></div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="history-grid">
+    <section class="history" aria-labelledby="strikes-title">
+      <div class="history-head"><h2 id="strikes-title">Recent strikes</h2><span class="note">Settled rounds that had miners</span></div>
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr><th>Round</th><th>Struck</th><th class="n">Deployed</th><th class="n">To winners</th><th class="n">OFFM</th><th>Events</th></tr></thead>
+          <tbody data-strikes><tr><td colspan="6" class="empty">No strikes yet.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="history" aria-labelledby="mine-title">
+      <div class="history-head"><h2 id="mine-title">Your rounds</h2></div>
+      <div class="table-wrap">
+        <table class="t" style="min-width:420px">
+          <thead><tr><th>Round</th><th>Struck</th><th class="n">You put in</th><th class="n">Result</th></tr></thead>
+          <tbody data-mine><tr><td colspan="4" class="empty">Connect a wallet to see your rounds.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div style="height:96px"></div>
+</main>
+
+<site-footer></site-footer>
+</body>
+</html>

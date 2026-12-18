@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.dataset.theme = localStorage.getItem('offminer:theme') || 'light';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs | OffMiner</title>
+<meta name="description" content="How OffMiner works: rounds, the strike, fairness, OFFM emission, Lucky Strike, Mother Lode, Stock Veins, the Vault and the contracts.">
+<meta name="theme-color" content="#f7f5f1">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module">
+  import { NET, MINER, LIVE, DEPLOYMENT, explorerAddr } from '/assets/js/config.js';
+  const box = document.querySelector('[data-addresses]');
+  const row = (k, v, href) => `<tr><td>${k}</td><td class="addr">${href ? `<a class="link" href="${href}" target="_blank" rel="noopener">${v}</a>` : v}</td></tr>`;
+  box.innerHTML =
+    row('Network', `${NET.name} (chain id ${NET.id})`) +
+    row('RPC', NET.rpcUrls.join('<br>')) +
+    (NET.explorer ? row('Explorer', NET.explorer, NET.explorer) : '') +
+    (LIVE
+      ? row('OffMiner', MINER, explorerAddr(MINER)) + row('OFFM token', DEPLOYMENT.offm, explorerAddr(DEPLOYMENT.offm))
+      : row('OffMiner', '<span class="faint">Not deployed on this network yet</span>'));
+</script>
+</head>
+<body class="app">
+<a class="skip" href="#main">Skip to content</a>
+<site-nav></site-nav>
+
+<main id="main" class="wrap">
+  <header class="page-head">
+    <p class="kicker">Docs</p>
+    <h1>How OffMiner works.</h1>
+    <p class="lede">Everything below is enforced by the contract. Nothing depends on a server we run.</p>
+  </header>
+
+  <div class="docs">
+    <nav class="toc" aria-label="On this page">
+      <a href="#rounds">Rounds</a>
+      <a href="#numbers">The numbers</a>
+      <a href="#fair">Fairness</a>
+      <a href="#emission">OFFM emission</a>
+      <a href="#lode">Lucky Strike and Mother Lode</a>
+      <a href="#veins">Stock Veins</a>
+      <a href="#vault">The Vault</a>
+      <a href="#contracts">Contracts</a>
+      <a href="#keeper">Keepers</a>
+      <a href="#risks">Risks</a>
+    </nav>
+
+    <article class="prose">
+      <h2 id="rounds">Rounds</h2>
+      <p>The board has 30 tiles, one for each US stock on it. A round lasts 60 seconds. During a round you can deploy ETH on any set of tiles, the same amount on each, as many times as you like.</p>
+      <ol>
+        <li><b>Deploy.</b> Call <code>deploy(tileMask, amountPerTile)</code> with ETH. Bit <i>i</i> of the mask is tile <i>i</i>.</li>
+        <li><b>Close.</b> The first transaction after the 60 seconds are up closes the round and opens the next. Deploys never wait: a deploy that arrives late goes into the new round.</li>
+        <li><b>Strike.</b> The round is decided by the hash of the next Robinhood Chain block after it closed. One tile strikes.</li>
+        <li><b>Claim.</b> Miners on the winning tile split the round's ETH and its OFFM, pro-rata to what each put on that tile. Wins wait in the contract until you call <code>claim</code>.</li>
+      </ol>
+      <p>If nobody deployed on the winning tile, the round's ETH rolls over into the pot of the next round that has a winner, and its OFFM goes to the Mother Lode.</p>
+
+      <h2 id="numbers">The numbers</h2>
+      <table>
+        <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Tiles</td><td>30 US stocks</td></tr>
+          <tr><td>Round length</td><td>60 seconds</td></tr>
+          <tr><td>Minimum deploy</td><td>0.0001 ETH a tile (adjustable by the owner, at most 1 ETH)</td></tr>
+          <tr><td>Protocol fee</td><td>10% of each round's ETH (capped at 15% in the contract). Half to Vault stakers, half to the treasury</td></tr>
+          <tr><td>To winners</td><td>90% of the round's ETH, plus any rollover</td></tr>
+          <tr><td>OFFM per round</td><td>50, halving every 210,000 mined rounds</td></tr>
+          <tr><td>OFFM split</td><td>70% winning tile · 20% Mother Lode · 10% Vault</td></tr>
+          <tr><td>Lucky Strike</td><td>1 round in 4</td></tr>
+          <tr><td>Mother Lode</td><td>1 round in 625</td></tr>
+          <tr><td>OFFM cap</td><td>21,000,000, enforced in the token</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="fair">Fairness</h2>
+      <p>On Arbitrum chains such as Robinhood Chain, Solidity's <code>blockhash</code> and <code>prevrandao</code> are not usable as randomness. OffMiner reads the chain's own L2 block number and block hash from the ArbSys system contract instead.</p>
+      <ul>
+        <li>When a round closes, the contract records a <b>target block</b>: the next L2 block, which does not exist yet.</li>
+        <li>Once that block is mined, the seed is <code>keccak256(blockHash(target), roundId, entropy)</code>, where <i>entropy</i> is a running hash of every deploy in the round. The winning tile is <code>seed mod 30</code>; Lucky Strike and Mother Lode each roll from their own hash of the seed.</li>
+        <li>No one holds a secret that decides the round, and the team has no key that can pick or change a result.</li>
+        <li>ArbSys only serves the last 256 block hashes. If a round is not settled in that window, it re-targets the next block and settles from that one instead.</li>
+      </ul>
+      <p class="callout">What you are trusting: Robinhood Chain's sequencer orders transactions and produces blocks. In principle a sequencer could try to influence a block hash. OffMiner does not depend on any other party.</p>
+
+      <h2 id="emission">OFFM emission</h2>
+      <p>OFFM is minted only when a round that had miners is settled: 50 OFFM per round at first, halving every 210,000 such rounds, for a hard cap of 21 million. There is no premine, no team allocation and no other mint path. Anyone can burn their own OFFM; the treasury uses this for buybacks.</p>
+
+      <h2 id="lode">Lucky Strike and Mother Lode</h2>
+      <p><b>Lucky Strike</b> happens in one round in four. Instead of splitting the winners' OFFM, one miner on the winning tile receives all of it. The pick is weighted: a miner with 30% of the ETH on that tile has a 30% chance. ETH is still split pro-rata.</p>
+      <p><b>Mother Lode</b> happens in one round in 625. 20% of every round's OFFM, plus the OFFM of rounds nobody won, builds up in the Mother Lode pool. When it hits, the whole pool is paid to the winning tile, pro-rata.</p>
+
+      <h2 id="veins">Stock Veins</h2>
+      <p>The owner can attach a Robinhood stock token to a tile and fund it by sending tokens to the contract. Each time a funded tile strikes, its miners split a fixed drop of that stock, pro-rata. Drops come only out of tokens the contract actually holds and that are not already owed; when the reserve runs out, the vein stops dropping. A tile with a funded vein carries a <span class="badge">VEIN</span> mark on the board.</p>
+      <p>Claiming a round credits your stock drop; withdraw it from the board's rewards panel. The owner can take back reserve that is not yet owed, and can never touch OFFM, ETH or stock owed to miners.</p>
+      <p class="callout">Robinhood stock tokens are issued by Robinhood under its own terms and are not available to everyone, everywhere. Check that you can hold them before you mine a veined tile.</p>
+
+      <h2 id="vault">The Vault</h2>
+      <p>Stake OFFM to receive half of the protocol fee in ETH and 10% of all OFFM mined, split by stake. Rewards accrue every round. There is no lock-up and no unstaking delay. When nobody is staked, the ETH share goes to the treasury and the OFFM share to the Mother Lode.</p>
+
+      <h2 id="contracts">Contracts</h2>
+      <table><tbody data-addresses></tbody></table>
+      <h3>Main calls</h3>
+      <table>
+        <thead><tr><th>Call</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>deploy(uint256 tileMask, uint256 amountPerTile)</code></td><td>Payable. Deploys on every tile in the mask. <code>msg.value</code> must be tiles × amount.</td></tr>
+          <tr><td><code>claim(uint256[] roundIds)</code></td><td>Pays ETH and OFFM won in settled rounds, and credits stock drops.</td></tr>
+          <tr><td><code>withdrawStock(address token)</code></td><td>Sends your credited stock tokens.</td></tr>
+          <tr><td><code>crank()</code></td><td>Closes an expired round and settles closed rounds. Anyone may call it.</td></tr>
+          <tr><td><code>stake</code> / <code>unstake</code> / <code>claimVault</code></td><td>The Vault.</td></tr>
+          <tr><td><code>state()</code>, <code>getRound(id)</code>, <code>getStakes(id, miner)</code>, <code>getUserRounds</code>, <code>pending</code></td><td>Views for apps and bots.</td></tr>
+        </tbody>
+      </table>
+      <p>Tile order: 0 AAPL, 1 MSFT, 2 NVDA, 3 GOOGL, 4 AMZN, 5 META, 6 TSLA, 7 AVGO, 8 NFLX, 9 AMD, 10 PLTR, 11 COIN, 12 HOOD, 13 MSTR, 14 JPM, 15 V, 16 MA, 17 ORCL, 18 CRM, 19 COST, 20 WMT, 21 DIS, 22 UBER, 23 INTC, 24 KO, 25 NKE, 26 MCD, 27 ADBE, 28 PYPL, 29 BA.</p>
+
+      <h2 id="keeper">Keepers</h2>
+      <p>Rounds advance on their own whenever someone deploys, claims or calls <code>crank()</code>. For a smooth board when traffic is low, run the open-source keeper: it watches <code>crankNeeded()</code> and calls <code>crank()</code> when a round is due. It needs no special rights, only a little ETH for gas, and any number of keepers can run at once.</p>
+
+      <h2 id="risks">Risks</h2>
+      <ul>
+        <li>Mining is a game of chance. In most rounds most tiles lose, and you can lose everything you deploy.</li>
+        <li>Smart contracts can have bugs. Deploy only what you can afford to lose.</li>
+        <li>OFFM has no promised value. Its price, if any, is set by whoever trades it.</li>
+        <li>The owner can change the fee (up to 15%), the minimum deploy, the treasury and the veins, and can pause new deploys. The owner cannot pause claims, mint OFFM or move funds owed to miners or stakers.</li>
+        <li>OffMiner is not affiliated with Robinhood or with any company on the board. Nothing here is investment advice.</li>
+      </ul>
+    </article>
+  </div>
+</main>
+
+<site-footer></site-footer>
+</body>
+</html>

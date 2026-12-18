@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.dataset.theme = localStorage.getItem('offminer:theme') || 'light';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault | OffMiner</title>
+<meta name="description" content="Stake OFFM to share the protocol fee in ETH and 10% of all OFFM mined.">
+<meta name="theme-color" content="#f7f5f1">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/vault.js"></script>
+</head>
+<body class="app">
+<a class="skip" href="#main">Skip to content</a>
+<site-nav></site-nav>
+
+<main id="main" class="wrap">
+  <header class="app-head">
+    <div>
+      <p class="kicker">The Vault</p>
+      <h1>Stake OFFM. Earn ETH.</h1>
+    </div>
+  </header>
+  <div class="banner-slot" data-banners></div>
+
+  <div class="vault-grid">
+    <section>
+      <div class="vault-hero">
+        <img src="/assets/products/vault.jpg" alt="" onerror="this.remove()">
+        <div>
+          <p class="lede" style="color:var(--body)">Half of every protocol fee is paid to stakers in ETH, and 10% of every round's OFFM goes to them too. No lock-up: stake and unstake whenever you like.</p>
+          <dl class="vault-stats">
+            <div><dt>OFFM staked</dt><dd data-v="staked">–</dd></div>
+            <div><dt>Staker share of fees</dt><dd data-v="share">–</dd></div>
+            <div><dt>OFFM supply</dt><dd data-v="supply">–</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="stake">Stake</button>
+          <button role="tab" aria-selected="false" data-tab="unstake">Unstake</button>
+        </div>
+        <div class="field">
+          <label for="vamount" data-label>OFFM to stake</label>
+          <div class="input"><input id="vamount" inputmode="decimal" autocomplete="off" placeholder="0.0" data-amount><span>OFFM</span></div>
+        </div>
+        <div class="chips">
+          <button class="chip" data-pct="25">25%</button>
+          <button class="chip" data-pct="50">50%</button>
+          <button class="chip" data-pct="100">Max</button>
+        </div>
+        <div class="rows">
+          <div class="row"><span>In your wallet</span><b data-v="wallet">–</b></div>
+          <div class="row"><span>You have staked</span><b data-v="mine">–</b></div>
+          <div class="row"><span>Your share of the Vault</span><b data-v="pct">–</b></div>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" data-act>Connect</button>
+      </section>
+      <section class="panel">
+        <div class="panel-title"><h2>Your Vault rewards</h2></div>
+        <div class="rows">
+          <div class="row"><span>ETH</span><b data-v="peth">–</b></div>
+          <div class="row"><span>OFFM</span><b data-v="poffm">–</b></div>
+        </div>
+        <button class="btn btn-ink btn-block" data-claim disabled>Claim rewards</button>
+      </section>
+    </aside>
+  </div>
+  <div style="height:96px"></div>
+</main>
+
+<site-footer></site-footer>
+</body>
+</html>

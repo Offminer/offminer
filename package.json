@@ -1,0 +1,16 @@
+{
+  "name": "offminer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:vendor": "esbuild tools/viem-entry.js --bundle --format=esm --minify --target=es2020 --outfile=web/assets/vendor/viem.js",
+    "build:abi": "node tools/export-abi.js",
+    "build": "npm run build:abi && npm run build:vendor",
+    "serve": "node tools/serve.js",
+    "keeper": "node keeper/keeper.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "viem": "^2.58.14"
+  }
+}
