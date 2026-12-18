@@ -71,6 +71,9 @@ npm run serve                       # buka http://localhost:5173/?net=local&burn
    cast wallet import offminer-deployer --interactive
    ```
 
+   Jalan pintas untuk langkah 2–4: `bash tools/deploy-mainnet.sh` mengimpor key ke keystore kalau belum ada, menunggu
+   saldo masuk, men-deploy, lalu mencatat alamatnya di `web/assets/js/deployments.js`.
+
 3. **Deploy kontrak.** `TREASURY` opsional (default alamat deployer), `ROUND_DURATION` opsional (default 60 detik).
 
    ```bash
