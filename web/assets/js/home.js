@@ -119,7 +119,9 @@ if (!LIVE) {
 
   const tick = () => {
     const left = idleFor || Math.max(0, Math.round((endAt - Date.now() - skew) / 1000));
-    timerEl.textContent = endAt ? `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}` : '--:--';
+    timerEl.innerHTML = endAt
+      ? `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}${idleFor ? '<small>Waiting for miners</small>' : ''}`
+      : '--:--';
   };
   setInterval(tick, 250);
 
@@ -131,7 +133,7 @@ if (!LIVE) {
       endAt = Number(round.end) * 1000;
       const idle = round.totalDeployed === 0n && s.settleCursor >= s.currentRoundId && Date.now() + skew >= endAt;
       idleFor = idle ? Number(s.roundDuration) : 0;
-      labelEl.textContent = idle ? `Round ${s.currentRoundId} · waiting for miners` : `Round ${s.currentRoundId}`;
+      labelEl.textContent = `Round ${s.currentRoundId}`;
       $('[data-rc-deployed]').textContent = `${fmt.eth(round.totalDeployed)} ETH`;
       $('[data-rc-lode]').textContent = `${fmt.tok(s.motherlodePool)} OFFM`;
       $('[data-min-deploy]').textContent = `From ${fmt.eth(s.minDeploy)} ETH a tile`;
