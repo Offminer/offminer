@@ -16,6 +16,7 @@
 <script type="module" src="/assets/js/site.js"></script>
 <script type="module">
   import { NET, MINER, LIVE, DEPLOYMENT, explorerAddr } from '/assets/js/config.js';
+  import { TOKEN_CA } from '/assets/js/site.js';
   const box = document.querySelector('[data-addresses]');
   const row = (k, v, href) => `<tr><td>${k}</td><td class="addr">${href ? `<a class="link" href="${href}" target="_blank" rel="noopener">${v}</a>` : v}</td></tr>`;
   box.innerHTML =
@@ -23,7 +24,9 @@
     row('RPC', NET.rpcUrls.join('<br>')) +
     (NET.explorer ? row('Explorer', NET.explorer, NET.explorer) : '') +
     (LIVE
-      ? row('OffMiner', MINER, explorerAddr(MINER)) + row('OFFM token', DEPLOYMENT.offm, explorerAddr(DEPLOYMENT.offm))
+      ? row('OffMiner', MINER, explorerAddr(MINER)) +
+        row('Mining rewards<br><small class="faint">minted only by rounds, 21M cap</small>', DEPLOYMENT.offm, explorerAddr(DEPLOYMENT.offm)) +
+        (TOKEN_CA ? row('$OFFM launchpad token<br><small class="faint">PonsFamily, 1B supply, separate contract</small>', TOKEN_CA, NET.explorer ? `${NET.explorer}/token/${TOKEN_CA}` : '') : '')
       : row('OffMiner', '<span class="faint">Not deployed on this network yet</span>'));
 </script>
 </head>

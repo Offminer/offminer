@@ -44,7 +44,12 @@ Robinhood Chain mainnet, chain id `4663`.
 | Contract | Address | Source |
 | --- | --- | --- |
 | OffMiner | [`0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB`](https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB) | verified, exact match ([Blockscout](https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB?tab=contract), [Sourcify](https://repo.sourcify.dev/4663/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB)) |
-| OFFM token | [`0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA`](https://robinhoodchain.blockscout.com/token/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA) | verified, exact match ([Sourcify](https://repo.sourcify.dev/4663/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA)) |
+| Mining rewards (in-game OFFM, 21M cap) | [`0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA`](https://robinhoodchain.blockscout.com/token/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA) | verified, exact match ([Sourcify](https://repo.sourcify.dev/4663/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA)) |
+
+The mining-reward token is minted only by the OffMiner contract as rounds are played. It is a different contract from
+**$OFFM**, the PonsFamily launchpad token at
+[`0x75657904269c52228bd99941fb00d159aac241e7`](https://robinhoodchain.blockscout.com/token/0x75657904269c52228bd99941fb00d159aac241e7)
+(1B supply), which rounds never mint.
 
 Deployed at block `140897005` in transaction
 [`0xf82d597d…4e1bed`](https://robinhoodchain.blockscout.com/tx/0xf82d597d732cb607c5975d7bd62273b169908e7010b812778199951ae14e1bed),
