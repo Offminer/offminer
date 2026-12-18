@@ -109,17 +109,19 @@ npm run serve                       # buka http://localhost:5173/?net=local&burn
    Keeper tidak punya hak khusus; siapa pun bisa menjalankannya, dan tombol "Advance the round" di papan muncul kalau
    ronde macet.
 
+   Keeper mencoba RPC resmi dulu, lalu `offminer.com/rpc`, lalu mirror drpc, dan tidur sampai ronde berakhir.
+
    Di Mac ini, dengan keystore Foundry (password diketik di terminal; `caffeinate` menahan Mac agar tidak tidur):
 
    ```bash
-   caffeinate -i env KEEPER_ACCOUNT=offminer-deployer RPC_URL=https://robinhood.drpc.org npm run keeper
+   caffeinate -i env KEEPER_ACCOUNT=offminer-deployer npm run keeper
    ```
 
    Di server yang selalu hidup (VPS, Railway, Fly), pakai wallet terpisah yang hanya berisi ETH untuk gas, dan simpan
    key-nya sebagai secret `KEEPER_KEY`:
 
    ```bash
-   RPC_URL=https://robinhood.drpc.org KEEPER_KEY=0x... npm run keeper
+   KEEPER_KEY=0x... npm run keeper
    ```
 
 6. **Hosting situs.** Folder `web/` statis murni, tanpa build. Situs ini di-host di Vercel (`vercel.json` menunjuk ke
