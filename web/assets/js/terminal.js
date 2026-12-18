@@ -194,6 +194,9 @@ function frame(now) {
   const t = nowChain();
 
   if (ph === 'landing') {
+    c('label', `ROUND ${landing.id}`);
+    c('time', '00:00');
+    c('status', `ROUND ${landing.id} · STRIKING`);
     const p = Math.min(1, (now - landing.t0) / landing.dur);
     const e = 1 - Math.pow(1 - p, 4);
     angle = landing.from + (landing.to - landing.from) * e;
