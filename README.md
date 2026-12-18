@@ -30,6 +30,9 @@ treasury, vein, dan menjeda deploy baru (claim dan unstake tetap jalan).
 ## Yang sudah diuji
 
 - `forge test`: 21 tes lulus, termasuk fuzz solvency (kontrak selalu memegang cukup ETH untuk semua klaim).
+- `bash tools/fork-test.sh`: alur penuh pada fork Robinhood Chain mainnet, memakai kontrak yang ter-deploy dan state aslinya
+  (deploy, keeper menutup dan menyelesaikan ronde, claim ETH dan OFFM, stake dan claim Vault, fee ke treasury).
+  12/12 lulus. Tanpa ETH sungguhan: dompet uji dibuat baru dan hanya diisi di fork.
 - End-to-end di anvil lokal (dengan ArbSys tiruan di 0x64) lewat browser: deploy, strike, claim, rollover,
   stake/claim Vault, Stock Vein + withdraw token saham.
 - Mainnet Robinhood Chain: chain id, `arbBlockNumber` dan `arbBlockHash` di 0x64 dicek langsung dari RPC.
