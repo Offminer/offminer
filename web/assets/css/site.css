@@ -317,3 +317,13 @@ dialog.sheet .btn { width: 100%; }
 .banner b { color: var(--text); font-weight: 600; }
 .skeleton { background: linear-gradient(90deg, var(--panel-2), var(--panel), var(--panel-2)); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; border-radius: 10px; }
 @keyframes shimmer { to { background-position: -200% 0; } }
+
+/* $OFFM contract address bar, shown only once TOKEN_CA is set */
+.ca-bar { background: #15110b; color: #f4e6cf; font-size: 0.8rem; border-bottom: 1px solid rgba(247, 147, 26, 0.35); }
+.ca-inner { display: flex; align-items: center; justify-content: center; gap: 10px 14px; flex-wrap: wrap; min-height: 38px; padding-block: 6px; }
+.ca-label { font: 600 0.72rem/1 var(--mono); letter-spacing: 0.08em; color: var(--btc); }
+.ca-addr { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 8px; border: 1px solid rgba(247, 147, 26, 0.35); border-radius: 7px; background: rgba(247, 147, 26, 0.08); color: inherit; cursor: pointer; font: inherit; }
+.ca-addr code { font-size: 0.76rem; overflow-wrap: anywhere; background: none; padding: 0; color: #f4e6cf; border: 0; }
+.ca-copy { font: 600 0.68rem/1 var(--mono); color: var(--btc); text-transform: uppercase; }
+.ca-buy { padding: 5px 12px; border-radius: 7px; background: var(--btc); color: #1b1206; font-weight: 600; text-decoration: none; }
+.ca-scan { color: #f4e6cf; opacity: 0.8; }

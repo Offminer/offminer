@@ -35,7 +35,11 @@ const GITHUB_URL = 'https://github.com/Offminer';
 const X_URL = 'https://x.com/offminerdotcom';
 const GITHUB_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.83.57A12 12 0 0 0 12 .3"/></svg>';
 const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.25 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z"/></svg>';
-const TOKEN_HREF = LIVE && DEPLOYMENT.offm && NET.explorer ? `${NET.explorer}/token/${DEPLOYMENT.offm}` : '/vault';
+// $OFFM trading. Fill both in when the market opens: the contract address people buy, and where they buy it.
+// While they are empty the site shows no buy button and no CA bar.
+export const TOKEN_CA = '';
+export const BUY_URL = '';
+const TOKEN_HREF = BUY_URL || (LIVE && DEPLOYMENT.offm && NET.explorer ? `${NET.explorer}/token/${DEPLOYMENT.offm}` : '/vault');
 const ext = (href) => (/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : '');
 
 function socials(cls) {
@@ -44,7 +48,8 @@ function socials(cls) {
     : `<span class="${cls} is-soon" role="link" aria-disabled="true" title="X account coming soon">${X_ICON}<span>X</span></span>`;
   return `<a class="${cls}" href="${GITHUB_URL}"${ext(GITHUB_URL)} aria-label="OffMiner on GitHub">${GITHUB_ICON}<span>GitHub</span></a>${x}`;
 }
-const plate = () => `<a class="gold-plate" href="${TOKEN_HREF}"${ext(TOKEN_HREF)} title="OFFM, the OffMiner token, on Blockscout"><span>$OFFM</span></a>`;
+const plate = () => `<a class="gold-plate" href="${TOKEN_HREF}"${ext(TOKEN_HREF)} title="${BUY_URL ? 'Buy $OFFM' : 'OFFM, the OffMiner token, on Blockscout'}"><span>$OFFM</span></a>`;
+const caBar = () => TOKEN_CA ? `<div class="ca-bar"><div class="wrap ca-inner"><span class="ca-label">$OFFM CA</span><button class="ca-addr" data-copy="${TOKEN_CA}" title="Copy the contract address"><code>${TOKEN_CA}</code><span class="ca-copy">Copy</span></button>${BUY_URL ? `<a class="ca-buy" href="${BUY_URL}" target="_blank" rel="noopener">Buy $OFFM</a>` : ''}${NET.explorer ? `<a class="ca-scan" href="${NET.explorer}/token/${TOKEN_CA}" target="_blank" rel="noopener">Blockscout</a>` : ''}</div></div>` : '';
 
 const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const link = (href, label) => `<a href="${href}"${here === href ? ' aria-current="page"' : ''}>${label}</a>`;
@@ -52,7 +57,7 @@ const link = (href, label) => `<a href="${href}"${here === href ? ' aria-current
 class SiteNav extends HTMLElement {
   connectedCallback() {
     const theme = document.documentElement.dataset.theme || 'light';
-    this.innerHTML = `
+    this.innerHTML = `${caBar()}
       <header class="nav">
         <div class="wrap nav-bar">
           <a class="brand" href="/">${MARK}<span>OffMiner</span></a>
@@ -250,5 +255,18 @@ export const fmt = {
 };
 
 // Module scripts run after parsing, so the page's markup is already in place.
+// Copy the CA, and show the page's buy buttons once a buy link exists.
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-copy]');
+  if (!btn) return;
+  try {
+    await navigator.clipboard.writeText(btn.dataset.copy);
+    toast('Contract address copied');
+  } catch {
+    toast(btn.dataset.copy);
+  }
+});
+if (BUY_URL) for (const a of $$('[data-buy]')) Object.assign(a, { href: BUY_URL, hidden: false });
+
 reveals();
 restore();
