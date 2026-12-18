@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.dataset.theme = localStorage.getItem('offminer:theme') || 'light';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stake $OFFM | OffMiner</title>
+<meta name="description" content="Stake $OFFM in OffmFeeShare, OffMiner's treasury, and earn the treasury's share of the protocol fee on every round's ETH, streamed over 7 days.">
+<meta name="theme-color" content="#f7f5f1">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/stake.js"></script>
+</head>
+<body class="app">
+<a class="skip" href="#main">Skip to content</a>
+<site-nav></site-nav>
+
+<main id="main" class="wrap">
+  <header class="app-head">
+    <div>
+      <p class="kicker">$OFFM fee share</p>
+      <h1>Stake $OFFM. Earn ETH from every round.</h1>
+    </div>
+  </header>
+  <div class="banner-slot" data-banners></div>
+
+  <div class="vault-grid">
+    <section>
+      <div class="vault-hero">
+        <div>
+          <p class="lede" style="color:var(--body)">OffMiner's treasury is the OffmFeeShare contract. The treasury's share of the protocol fee on every round's ETH comes here whenever anyone pulls it, and streams to $OFFM stakers over 7 days, in proportion to their stake. The contract has no owner and no admin functions. There is no lock-up and no fee.</p>
+          <dl class="vault-stats">
+            <div><dt>$OFFM staked</dt><dd data-v="total">–</dd></div>
+            <div><dt>Treasury share of each round's ETH</dt><dd data-v="cut">–</dd></div>
+            <div><dt>Streaming now</dt><dd data-v="rate">–</dd></div>
+            <div><dt>ETH received</dt><dd data-v="received">–</dd></div>
+            <div><dt>ETH paid to stakers</dt><dd data-v="paid">–</dd></div>
+            <div><dt>Waiting in OffMiner</dt><dd data-v="waiting">–</dd></div>
+          </dl>
+          <p class="faint" style="margin-top:18px" data-v="wired">Reading OffMiner's treasury…</p>
+          <p class="faint" data-v="links"></p>
+          <button class="btn btn-ink" data-pull disabled style="margin-top:10px">Pull fees into the stream</button>
+        </div>
+      </div>
+      <section class="panel" style="margin-top:24px">
+        <div class="panel-title"><h2>How it works</h2></div>
+        <ul class="faint" style="margin:0;padding-left:18px;line-height:1.7">
+          <li>The fee is 10% of every round's ETH. Half goes to OFFM stakers in the <a href="/vault">Vault</a>, half to the treasury. While nobody stakes in the Vault, the treasury gets the whole fee. The figure above is read from the contract.</li>
+          <li>The treasury's ETH sits in OffMiner until anyone calls <code>pull()</code> here, or <code>withdrawTreasury()</code> on OffMiner. Then it streams to $OFFM stakers over the next 7 days.</li>
+          <li>Staking right before a deposit earns only for the time you stay staked. ETH that streams while nothing is staked is queued and streamed again from the next stake.</li>
+          <li>$OFFM is the PonsFamily launchpad token (1B supply). Rounds never mint it. Rounds mint OFFM, the in-game mining reward, which you stake in the Vault.</li>
+          <li>OffMiner's owner can point the treasury at another address with <code>setTreasury</code>. The line above shows, live, where it points now.</li>
+        </ul>
+      </section>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="stake">Stake</button>
+          <button role="tab" aria-selected="false" data-tab="unstake">Unstake</button>
+        </div>
+        <div class="field">
+          <label for="samount" data-label>$OFFM to stake</label>
+          <div class="input"><input id="samount" inputmode="decimal" autocomplete="off" placeholder="0.0" data-amount><span>$OFFM</span></div>
+        </div>
+        <div class="chips">
+          <button class="chip" data-pct="25">25%</button>
+          <button class="chip" data-pct="50">50%</button>
+          <button class="chip" data-pct="100">Max</button>
+        </div>
+        <div class="rows">
+          <div class="row"><span>In your wallet</span><b data-v="wallet">–</b></div>
+          <div class="row"><span>You have staked</span><b data-v="mine">–</b></div>
+          <div class="row"><span>Your share</span><b data-v="pct">–</b></div>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" data-act>Connect</button>
+      </section>
+      <section class="panel">
+        <div class="panel-title"><h2>Your ETH</h2></div>
+        <div class="rows">
+          <div class="row"><span>Claimable now</span><b data-v="earned">–</b></div>
+        </div>
+        <button class="btn btn-ink btn-block" data-claim disabled>Claim ETH</button>
+      </section>
+    </aside>
+  </div>
+  <div style="height:96px"></div>
+</main>
+
+<site-footer></site-footer>
+</body>
+</html>

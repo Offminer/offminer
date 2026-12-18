@@ -328,4 +328,5 @@ dialog.sheet .btn { width: 100%; }
 .ca-buy { padding: 5px 12px; border-radius: 7px; background: var(--btc); color: #1b1206; font-weight: 600; text-decoration: none; }
 .ca-scan { color: #f4e6cf; opacity: 0.8; }
 .ca-note { font-size: 0.72rem; opacity: 0.75; }
+.ca-note a { color: var(--btc); text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 760px) { .ca-note { flex-basis: 100%; text-align: center; order: 9; } }

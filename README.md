@@ -45,11 +45,21 @@ Robinhood Chain mainnet, chain id `4663`.
 | --- | --- | --- |
 | OffMiner | [`0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB`](https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB) | verified, exact match ([Blockscout](https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB?tab=contract), [Sourcify](https://repo.sourcify.dev/4663/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB)) |
 | Mining rewards (in-game OFFM, 21M cap) | [`0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA`](https://robinhoodchain.blockscout.com/token/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA) | verified, exact match ([Sourcify](https://repo.sourcify.dev/4663/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA)) |
+| OffmFeeShare (OffMiner's treasury, pays $OFFM stakers) | [`0xBb39E8f597800d6c3F14B8B85D1D646F9FA08B11`](https://robinhoodchain.blockscout.com/address/0xBb39E8f597800d6c3F14B8B85D1D646F9FA08B11) | verified, exact match ([Sourcify](https://repo.sourcify.dev/4663/0xBb39E8f597800d6c3F14B8B85D1D646F9FA08B11)) |
 
 The mining-reward token is minted only by the OffMiner contract as rounds are played. It is a different contract from
 **$OFFM**, the PonsFamily launchpad token at
 [`0x75657904269c52228bd99941fb00d159aac241e7`](https://robinhoodchain.blockscout.com/token/0x75657904269c52228bd99941fb00d159aac241e7)
 (1B supply), which rounds never mint.
+
+**$OFFM and the game.** Since block `141002460` OffMiner's treasury is
+[OffmFeeShare](contracts/src/OffmFeeShare.sol) ([`setTreasury` tx](https://robinhoodchain.blockscout.com/tx/0xa4a64e0d101d32128e89e44337a80e7f07e4da0b5cd634a56c4c137b848f29c1)), so the treasury's share of the
+protocol fee on every round's ETH goes to $OFFM stakers. Anyone can move it there with `pull()` (or
+`withdrawTreasury()` on OffMiner); each deposit streams to stakers over 7 days, pro-rata to stake. OffmFeeShare has no
+owner and no admin functions, no lock-up and no fee. Stake at [offminer.com/stake](https://offminer.com/stake).
+OffMiner's owner can still point the treasury elsewhere with `setTreasury`; `treasury()` on OffMiner shows where it
+points now. The ETH that had accrued before the switch (0.001015 ETH) was sent to the previous treasury, the team
+wallet, in [this tx](https://robinhoodchain.blockscout.com/tx/0xe09630d103d7a092655d92e0b5ec760bfcef79dbe8f1659e55392ce91b115b06).
 
 Deployed at block `140897005` in transaction
 [`0xf82d597d…4e1bed`](https://robinhoodchain.blockscout.com/tx/0xf82d597d732cb607c5975d7bd62273b169908e7010b812778199951ae14e1bed),
@@ -139,7 +149,8 @@ The owner can:
 - set the protocol fee, capped in code at 15% (currently 10%), and the Vault's share of it;
 - set the minimum deploy, capped at 1 ETH (currently 0.0001 ETH);
 - pause **new deploys** (claims, cranks, staking, unstaking and withdrawals keep working);
-- change the treasury address, which receives the treasury share of fees via the public `withdrawTreasury()`;
+- change the treasury address, which receives the treasury share of fees via the public `withdrawTreasury()`
+  (today it is OffmFeeShare, which pays $OFFM stakers);
 - attach or detach Stock Veins, and recover stock tokens that are not reserved for miners.
 
 The owner cannot mint OFFM, move ETH out of round pots or the Vault, move OFFM out of the contract, or take stock
@@ -152,7 +163,8 @@ tokens owed to miners. Ownership transfer is two-step (`transferOwnership`, then
 | The deployed code is this source | Blockscout shows both contracts as verified with an exact match; or rebuild with `forge build` and compare. |
 | Rounds are struck and paid on-chain | `RoundSettled` and `Claimed` events on the [OffMiner contract](https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB?tab=logs). |
 | OFFM comes only from play | [OFFM holders and transfers](https://robinhoodchain.blockscout.com/token/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA); `mint` can only be called by OffMiner, and total supply equals `totalOffmMined`. |
-| Where the fee goes | `feeBps` and `vaultFeeShareBps` in `state()`; `withdrawTreasury()` sends only `treasuryEth`. |
+| Where the fee goes | `feeBps` and `vaultFeeShareBps` in `state()`; `withdrawTreasury()` sends only `treasuryEth`, to `treasury()`. |
+| $OFFM stakers get the treasury's share | `treasury()` on OffMiner returns `0xBb39E8f597800d6c3F14B8B85D1D646F9FA08B11`; on OffmFeeShare, `totalReceived()`, `totalPaid()` and `Funded` events. |
 | Stock Veins | `VeinSet` events and `veins(tile)`. None are funded yet. |
 | Everything on the site | The landing page's "Check it yourself" panel reads each of these live, with links. |
 

@@ -1,5 +1,5 @@
 // Landing page: the stock marquee, the board teaser, live numbers and the live round card.
-import { $, $$, h, fmt } from './site.js';
+import { $, $$, h, fmt, FEE_SHARE } from './site.js';
 import { STOCKS } from './stocks.js';
 import { LIVE, NET, MINER, DEPLOYMENT } from './config.js';
 import { read, readToken, pub } from './chain.js';
@@ -264,7 +264,9 @@ if (!LIVE) {
       : 'Supply is 0: no premine and no team allocation. The first settled round mints the first 50 OFFM.', true);
     const fee = Number(s.feeBps) / 100;
     const vault = (fee * Number(s.vaultFeeShareBps)) / 10000;
-    proofRow('fees', `${fee}% of each round's ETH: ${vault}% to Vault stakers, ${fee - vault}% to the treasury (all of it while nobody stakes). The other ${100 - fee}% goes to the winning tile.`, true);
+    const treasury = await read('treasury');
+    const toStakers = FEE_SHARE && treasury.toLowerCase() === FEE_SHARE.toLowerCase();
+    proofRow('fees', `${fee}% of each round's ETH: ${vault}% to Vault stakers, ${fee - vault}% to the treasury (all of it while nobody stakes in the Vault). ${toStakers ? 'The treasury is OffmFeeShare, which streams it to $OFFM stakers.' : `The treasury is ${treasury}.`} The other ${100 - fee}% goes to the winning tile.`, true);
     if (!veinsRead) {
       veinsRead = true;
       paintVeins().catch((e) => {

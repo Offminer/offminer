@@ -109,10 +109,10 @@
       </div>
       <ul class="proof-list">
         <li><i class="proof-dot is-ok"></i><div><b>Source verified, exact match</b><span>The deployed bytecode matches the published Solidity source, compiler settings included.</span></div><p class="proof-links"><a href="https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB?tab=contract" target="_blank" rel="noopener">OffMiner</a><a href="https://robinhoodchain.blockscout.com/address/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA?tab=contract" target="_blank" rel="noopener">Mining rewards</a></p></li>
-        <li><i class="proof-dot is-ok"></i><div><b>Open source</b><span>Contracts, 21 Foundry tests, the keeper bot and the deploy scripts, MIT licensed.</span></div><p class="proof-links"><a href="https://github.com/Offminer/offminer" target="_blank" rel="noopener">GitHub</a></p></li>
+        <li><i class="proof-dot is-ok"></i><div><b>Open source</b><span>Contracts, 34 Foundry tests, the keeper bot and the deploy scripts, MIT licensed.</span></div><p class="proof-links"><a href="https://github.com/Offminer/offminer" target="_blank" rel="noopener">GitHub</a></p></li>
         <li data-proof="rounds"><i class="proof-dot"></i><div><b>Rounds settled on mainnet</b><span data-proof-text>Reading the chain&hellip;</span></div><p class="proof-links"><a href="https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB?tab=logs" target="_blank" rel="noopener">Events</a></p></li>
         <li data-proof="supply"><i class="proof-dot"></i><div><b>OFFM comes only from play</b><span data-proof-text>Reading the chain&hellip;</span></div><p class="proof-links"><a href="https://robinhoodchain.blockscout.com/token/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA?tab=holders" target="_blank" rel="noopener">Holders</a></p></li>
-        <li data-proof="fees"><i class="proof-dot"></i><div><b>Where the fee goes</b><span data-proof-text>Reading the chain&hellip;</span></div><p class="proof-links"><a href="https://robinhoodchain.blockscout.com/address/0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63" target="_blank" rel="noopener">Treasury</a></p></li>
+        <li data-proof="fees"><i class="proof-dot"></i><div><b>Where the fee goes</b><span data-proof-text>Reading the chain&hellip;</span></div><p class="proof-links"><a href="https://robinhoodchain.blockscout.com/address/0xBb39E8f597800d6c3F14B8B85D1D646F9FA08B11" target="_blank" rel="noopener">Treasury</a></p></li>
         <li><i class="proof-dot is-ok"></i><div><b>Rounds run themselves</b><span>Any wallet can call <code>crank()</code>. Our keeper calls it as soon as a played round ends, then again to settle it.</span></div><p class="proof-links"><a href="https://github.com/Offminer/offminer/blob/main/keeper/keeper.js" target="_blank" rel="noopener">keeper.js</a></p></li>
         <li><i class="proof-dot is-ok"></i><div><b>Owner limits, in code</b><span>The fee is capped at 15%. The owner cannot mint OFFM, move round pots or touch the Vault; pausing stops new deploys only.</span></div><p class="proof-links"><a href="/docs#contracts">Docs</a></p></li>
         <li data-proof="veins"><i class="proof-dot"></i><div><b>Stock Veins</b><span data-proof-text>Reading the chain&hellip;</span></div><p class="proof-links"><a href="/docs#veins">How veins work</a></p></li>
@@ -235,12 +235,12 @@
     <div class="splits">
       <div class="split reveal">
         <div class="split-head"><h3>The ETH you deploy</h3><span>per round</span></div>
-        <div class="split-bar" role="img" aria-label="90% to the winning tile, 5% to the Vault, 5% to the treasury">
+        <div class="split-bar" role="img" aria-label="90% to the winning tile, 5% to the Vault, 5% to the treasury, which pays $OFFM stakers">
           <div class="s1" style="flex:90"><b>90%</b>to the winning tile's miners</div>
           <div class="s2" style="flex:5"><b>5%</b></div>
           <div class="s3" style="flex:5"><b>5%</b></div>
         </div>
-        <p class="split-legend"><span><i style="background:var(--btc)"></i>Winning tile, pro-rata</span><span><i style="background:rgba(247,147,26,.35)"></i>Vault stakers</span><span><i style="background:rgba(247,147,26,.14)"></i>Treasury, for buybacks and development</span></p>
+        <p class="split-legend"><span><i style="background:var(--btc)"></i>Winning tile, pro-rata</span><span><i style="background:rgba(247,147,26,.35)"></i>Vault stakers</span><span><i style="background:rgba(247,147,26,.14)"></i>Treasury: <a href="/stake">$OFFM stakers</a></span></p>
       </div>
       <div class="split reveal" style="--i:1">
         <div class="split-head"><h3>The OFFM each round mines</h3><span data-emission-inline>50 OFFM now</span></div>

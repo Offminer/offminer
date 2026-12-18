@@ -42,7 +42,8 @@ treasury, vein, dan menjeda deploy baru (claim dan unstake tetap jalan).
 | --- | --- |
 | OffMiner | [`0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB`](https://robinhoodchain.blockscout.com/address/0xdF91689AEd5F4C0FD633a358DfB63bc180Bb78aB) |
 | OFFM | [`0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA`](https://robinhoodchain.blockscout.com/address/0x3735D8868ACD60CA0c01aD7eB8bfC7393ce0c2aA) |
-| Owner dan treasury | `0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63` |
+| Owner | `0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63` (juga treasury sampai blok 141002460) |
+| Treasury: OffmFeeShare (bagian treasury ke staker $OFFM) | [`0xBb39E8f597800d6c3F14B8B85D1D646F9FA08B11`](https://robinhoodchain.blockscout.com/address/0xBb39E8f597800d6c3F14B8B85D1D646F9FA08B11) |
 
 Di-deploy di blok 140897005, tx `0xf82d597d732cb607c5975d7bd62273b169908e7010b812778199951ae14e1bed`.
 Source kedua kontrak terverifikasi di Sourcify (exact match):

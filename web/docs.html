@@ -16,7 +16,7 @@
 <script type="module" src="/assets/js/site.js"></script>
 <script type="module">
   import { NET, MINER, LIVE, DEPLOYMENT, explorerAddr } from '/assets/js/config.js';
-  import { TOKEN_CA } from '/assets/js/site.js';
+  import { TOKEN_CA, FEE_SHARE } from '/assets/js/site.js';
   const box = document.querySelector('[data-addresses]');
   const row = (k, v, href) => `<tr><td>${k}</td><td class="addr">${href ? `<a class="link" href="${href}" target="_blank" rel="noopener">${v}</a>` : v}</td></tr>`;
   box.innerHTML =
@@ -26,7 +26,8 @@
     (LIVE
       ? row('OffMiner', MINER, explorerAddr(MINER)) +
         row('Mining rewards<br><small class="faint">minted only by rounds, 21M cap</small>', DEPLOYMENT.offm, explorerAddr(DEPLOYMENT.offm)) +
-        (TOKEN_CA ? row('$OFFM launchpad token<br><small class="faint">PonsFamily, 1B supply, separate contract</small>', TOKEN_CA, NET.explorer ? `${NET.explorer}/token/${TOKEN_CA}` : '') : '')
+        (TOKEN_CA ? row('$OFFM launchpad token<br><small class="faint">PonsFamily, 1B supply, separate contract</small>', TOKEN_CA, NET.explorer ? `${NET.explorer}/token/${TOKEN_CA}` : '') : '') +
+        (NET.key === 'robinhood' ? row('OffmFeeShare<br><small class="faint">OffMiner\'s treasury, pays $OFFM stakers</small>', FEE_SHARE, explorerAddr(FEE_SHARE)) : '')
       : row('OffMiner', '<span class="faint">Not deployed on this network yet</span>'));
 </script>
 </head>
@@ -108,6 +109,10 @@
 
       <h2 id="vault">The Vault</h2>
       <p>Stake OFFM to receive half of the protocol fee in ETH and 10% of all OFFM mined, split by stake. Rewards accrue every round. There is no lock-up and no unstaking delay. When nobody is staked, the ETH share goes to the treasury and the OFFM share to the Mother Lode.</p>
+
+      <h2 id="fee-share">$OFFM fee share</h2>
+      <p>$OFFM, the PonsFamily launchpad token, is not minted by rounds. It is tied to the game another way: OffMiner's treasury is the OffmFeeShare contract, so the treasury's share of the protocol fee on every round's ETH goes to $OFFM stakers. Anyone can call <code>pull()</code> to move it from OffMiner into OffmFeeShare, which streams each deposit to stakers over 7 days, in proportion to stake. A stake made just before a deposit earns only for the time it stays staked. OffmFeeShare has no owner and no admin functions, no lock-up and no fee. <a class="link" href="/stake">Stake $OFFM</a>.</p>
+      <p class="callout">OffMiner's owner can point the treasury at another address with <code>setTreasury</code>. Check where it points now with <code>treasury()</code> on OffMiner; the <a class="link" href="/stake">stake page</a> reads it live.</p>
 
       <h2 id="contracts">Contracts</h2>
       <table><tbody data-addresses></tbody></table>

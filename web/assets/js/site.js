@@ -39,6 +39,8 @@ const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentC
 // While they are empty the site shows no buy button and no CA bar.
 export const TOKEN_CA = '0x75657904269c52228bd99941fb00d159aac241e7';
 export const BUY_URL = 'https://ponsfamily.com/launchpad/0x75657904269c52228bd99941fb00d159aac241e7';
+// OffmFeeShare: OffMiner's treasury since block 141002460. $OFFM stakers earn the treasury's share of every round's ETH.
+export const FEE_SHARE = '0xBb39E8f597800d6c3F14B8B85D1D646F9FA08B11';
 const TOKEN_HREF = BUY_URL || (LIVE && DEPLOYMENT.offm && NET.explorer ? `${NET.explorer}/token/${DEPLOYMENT.offm}` : '/vault');
 const ext = (href) => (/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : '');
 
@@ -49,7 +51,7 @@ function socials(cls) {
   return `<a class="${cls}" href="${GITHUB_URL}"${ext(GITHUB_URL)} aria-label="OffMiner on GitHub">${GITHUB_ICON}<span>GitHub</span></a>${x}`;
 }
 const plate = () => `<a class="gold-plate" href="${TOKEN_HREF}"${ext(TOKEN_HREF)} title="${BUY_URL ? 'Buy $OFFM' : 'OFFM, the OffMiner token, on Blockscout'}"><span>$OFFM</span></a>`;
-const caBar = () => TOKEN_CA ? `<div class="ca-bar"><div class="wrap ca-inner"><span class="ca-label">$OFFM CA</span><span class="ca-note">PonsFamily launchpad token, 1B supply. Separate from the OFFM mined by rounds.</span><button class="ca-addr" data-copy="${TOKEN_CA}" title="Copy the contract address"><code>${TOKEN_CA}</code><span class="ca-copy">Copy</span></button>${BUY_URL ? `<a class="ca-buy" href="${BUY_URL}" target="_blank" rel="noopener">Buy $OFFM</a>` : ''}${NET.explorer ? `<a class="ca-scan" href="${NET.explorer}/token/${TOKEN_CA}" target="_blank" rel="noopener">Blockscout</a>` : ''}</div></div>` : '';
+const caBar = () => TOKEN_CA ? `<div class="ca-bar"><div class="wrap ca-inner"><span class="ca-label">$OFFM CA</span><span class="ca-note">PonsFamily launchpad token, 1B supply. Rounds mine OFFM, not $OFFM. <a href="/stake">Stake $OFFM</a> to earn ETH from every round.</span><button class="ca-addr" data-copy="${TOKEN_CA}" title="Copy the contract address"><code>${TOKEN_CA}</code><span class="ca-copy">Copy</span></button>${BUY_URL ? `<a class="ca-buy" href="${BUY_URL}" target="_blank" rel="noopener">Buy $OFFM</a>` : ''}${NET.explorer ? `<a class="ca-scan" href="${NET.explorer}/token/${TOKEN_CA}" target="_blank" rel="noopener">Blockscout</a>` : ''}</div></div>` : '';
 
 const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const link = (href, label) => `<a href="${href}"${here === href ? ' aria-current="page"' : ''}>${label}</a>`;
@@ -65,6 +67,7 @@ class SiteNav extends HTMLElement {
             ${link('/mine', 'Mine')}
             ${link('/terminal', 'Terminal')}
             ${link('/vault', 'Vault')}
+            ${link('/stake', 'Stake')}
             ${link('/rounds', 'Rounds')}
             ${link('/#how', 'How it works')}
             ${link('/docs', 'Docs')}
