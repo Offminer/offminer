@@ -46,6 +46,7 @@ echo "Deploying OffMiner (treasury $TREASURY). Foundry will ask for the keystore
 
 RUN="contracts/broadcast/Deploy.s.sol/$CHAIN/run-latest.json"
 MINER=$(jq -r '[.transactions[] | select(.contractName == "OffMiner")][0].contractAddress' "$RUN")
+MINER=$(cast to-check-sum-address "$MINER")
 FROM=$(jq -r '.transactions[0].transaction.from' "$RUN")
 BLOCK=$(($(jq -r '.receipts[0].blockNumber' "$RUN")))
 OFFM=$(retry cast call "$MINER" "offm()(address)" --rpc-url "$RPC_URL")

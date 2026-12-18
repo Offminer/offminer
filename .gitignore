@@ -9,3 +9,4 @@ contracts/broadcast/*/31337/
 .vercel/
 .vercel
 .env*
+contracts/broadcast/**/run-[0-9]*.json
