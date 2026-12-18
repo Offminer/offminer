@@ -17,7 +17,8 @@
     "serve": "node tools/serve.js",
     "keeper": "node keeper/keeper.js",
     "build:three": "esbuild tools/three-entry.js --bundle --format=esm --minify --target=es2020 --outfile=web/assets/vendor/three.js",
-    "team-rounds": "node tools/team-rounds.js"
+    "team-rounds": "node tools/team-rounds.js",
+    "test:agentic": "node --test 'lib/agentic/test/*.test.js'"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
