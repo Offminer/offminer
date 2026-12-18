@@ -2,8 +2,7 @@
 // contract's own events on Robinhood Chain. Nothing here is cached or served by us.
 import { $, fmt } from './site.js';
 import { LIVE, NET, MINER, DEPLOYMENT, explorerTx, explorerAddr } from './config.js';
-import { chain, pub, read, readToken, offmToken, short } from './chain.js';
-import { createPublicClient, fallback, http } from '../vendor/viem.js';
+import { pub, logs, read, readToken, offmToken, short } from './chain.js';
 import { minerAbi, tokenAbi } from './abi.js';
 import { STOCKS } from './stocks.js';
 
@@ -12,11 +11,6 @@ const TEAM = '0x3595898412Fc3B1ab6405bD7bF5DaB5203f2Ff63'.toLowerCase();
 const FROM = BigInt(DEPLOYMENT.block || 0);
 const ZERO = '0x0000000000000000000000000000000000000000';
 
-// Event history spans many blocks. Free public RPCs cap eth_getLogs at about 100 blocks, so logs are read
-// only from the official endpoint, then from this site's /rpc proxy of that same endpoint.
-const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-const LOG_URLS = [NET.rpcUrls[0], NET.proxy && (local ? 'https://offminer.com/rpc' : new URL(NET.proxy, location.origin).href)].filter(Boolean);
-const logs = createPublicClient({ chain, transport: fallback(LOG_URLS.map((u) => http(u, { retryCount: 1, timeout: 20_000 }))) });
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const txLink = (hash) => `<a class="mono-link" href="${explorerTx(hash)}" target="_blank" rel="noopener">${hash.slice(0, 10)}…</a>`;

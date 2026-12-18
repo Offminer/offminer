@@ -27,6 +27,14 @@ export const pub = createPublicClient({
   transport: fallback(READ_URLS.map((u) => http(u, { batch: { wait: 16 }, retryCount: 1, timeout: 12_000 }))),
 });
 
+// Event history spans many blocks. Free public RPCs cap eth_getLogs at about 100 blocks, so logs are read only from
+// the official endpoint, then from this site's /rpc proxy of that same endpoint.
+const LOG_URLS = [
+  NET.rpcUrls[0],
+  NET.proxy && (['localhost', '127.0.0.1'].includes(location.hostname) ? 'https://offminer.com/rpc' : new URL(NET.proxy, location.origin).href),
+].filter(Boolean);
+export const logs = createPublicClient({ chain, transport: fallback(LOG_URLS.map((u) => http(u, { retryCount: 1, timeout: 20_000 }))) });
+
 export { LIVE, MINER };
 
 // ------------------------------------------------------------------ reads

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.dataset.theme = localStorage.getItem('offminer:theme') || 'light';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminal | OffMiner</title>
+<meta name="description" content="The OffMiner terminal: the live round, its 60-second clock, ETH on each of the 30 stocks and every strike, read straight from Robinhood Chain.">
+<meta name="theme-color" content="#0c0a07">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/app.css">
+<link rel="stylesheet" href="/assets/css/terminal.css">
+<script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/terminal.js"></script>
+</head>
+<body class="app term-page">
+<a class="skip" href="#main">Skip to content</a>
+<site-nav></site-nav>
+
+<main id="main" class="wrap">
+  <section class="term" aria-label="OffMiner terminal">
+    <header class="term-top">
+      <span class="term-title"><i class="term-led" data-led></i>OFFMINER://TERMINAL</span>
+      <span class="term-meta">Robinhood Chain · 4663</span>
+      <span class="term-meta" data-block>block –</span>
+    </header>
+
+    <div class="term-grid">
+      <div class="term-wheel-wrap">
+        <svg class="term-wheel" viewBox="0 0 1000 1000" role="img" aria-label="The 30 stock tiles of the current round" data-wheel></svg>
+        <div class="term-center" aria-live="polite">
+          <p class="tc-label" data-c="label">ROUND –</p>
+          <p class="tc-time" data-c="time">--:--</p>
+          <p class="tc-status" data-c="status">Reading the chain&hellip;</p>
+          <i class="tc-rule"></i>
+          <p class="tc-row"><span>ETH</span><b data-c="pot">–</b></p>
+          <p class="tc-row"><span>OFFM</span><b data-c="offm">–</b></p>
+        </div>
+      </div>
+
+      <aside class="term-side">
+        <dl class="term-stats">
+          <div><dt>Round</dt><dd data-k="round">–</dd></div>
+          <div><dt>Miners</dt><dd data-k="miners">–</dd></div>
+          <div><dt>Deployed</dt><dd data-k="deployed">–</dd></div>
+          <div><dt>Rollover pot</dt><dd data-k="rollover">–</dd></div>
+          <div><dt>Rounds mined</dt><dd data-k="mined">–</dd></div>
+          <div><dt>OFFM supply</dt><dd data-k="supply">–</dd></div>
+        </dl>
+
+        <div class="term-odds">
+          <h3>Odds, from the contract</h3>
+          <ul>
+            <li><span>Strike</span><b>1 stock in 30</b></li>
+            <li><span>Lucky Strike</span><b data-k="lucky">–</b></li>
+            <li><span>Mother Lode</span><b data-k="lodeOdds">–</b></li>
+            <li><span>Mother Lode pool</span><b data-k="lode">–</b></li>
+          </ul>
+        </div>
+
+        <a class="btn btn-primary term-cta" href="/mine">Mine this round</a>
+
+        <div class="term-log">
+          <h3>Live log <a href="/rounds">full history</a></h3>
+          <ol data-log><li class="is-dim">connecting to Robinhood Chain&hellip;</li></ol>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="term-foot">Every value is read from the OffMiner contract in your browser. The wheel turns once per 60-second round and spins while a closed round waits for its block; where it stops is the struck stock from that round's <code>RoundSettled</code> event.</footer>
+  </section>
+  <div style="height:72px"></div>
+</main>
+
+<site-footer></site-footer>
+</body>
+</html>
